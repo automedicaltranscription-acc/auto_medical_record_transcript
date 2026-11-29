@@ -1,4 +1,4 @@
-:root {
+﻿:root {
     --bg: #0f172a;
     --bg-alt: #1e1b4b;
     --bg-panel: rgba(30, 41, 59, 0.7);
@@ -643,7 +643,7 @@ body[data-theme='light'] .language-select select {
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Right Column Stack (SOAP 70% + ICD-10 30%) ── */
+/* â”€â”€ Right Column Stack (SOAP 70% + ICD-10 30%) â”€â”€ */
 .right-column-stack {
     display: flex;
     flex-direction: column;
@@ -683,9 +683,17 @@ body[data-theme='light'] .language-select select {
     padding: 1rem 1.25rem;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    /* NOT justify-content: center: combined with overflow scrolling it pushes the top of tall
+       content out of reach. Centering is done with auto margins on the children instead. */
+    justify-content: flex-start;
     position: relative;
     overflow-y: auto;
+    min-height: 0;
+}
+
+.icd10-body > * {
+    margin-top: auto;
+    margin-bottom: auto;
 }
 
 .icd10-placeholder {
@@ -856,3 +864,114 @@ body[data-theme='light'] .confidence-bar-bg {
     background: rgba(148, 163, 184, 0.2);
 }
 
+
+
+/* â”€â”€ SOAP improvements: empty fields, chips, diarized view, doctor notes â”€â”€â”€â”€â”€ */
+.transcript-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow: hidden;
+}
+.transcript-panel-body .transcript-box {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-height: 0;
+}
+.final-text-editable {
+    outline: none;
+    min-height: 1.6em;
+    border-radius: 4px;
+    white-space: pre-wrap;
+}
+
+.final-text-editable:focus { background: rgba(59, 130, 246, 0.08); }
+
+/* Empty SOAP rows stay visible and editable */
+.soap-value.empty-field:empty::before {
+    content: attr(data-placeholder);
+    color: var(--text-muted);
+    font-style: italic;
+    opacity: 0.8;
+}
+.soap-row-empty .soap-label { opacity: 0.75; }
+.soap-value.empty-field.editable { min-height: 1.4em; }
+
+/* Chips (differentials, SNOMED findings) */
+.chip-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    border: 1px solid var(--border-light);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+}
+.chip-dx { border-color: rgba(59, 130, 246, 0.4); }
+.chip-promote {
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.75rem;
+    color: var(--primary);
+    background: transparent;
+    border: 1px solid var(--primary);
+    border-radius: 999px;
+    padding: 0 8px;
+}
+.chip-promote:hover:not(:disabled) { background: var(--primary); color: #fff; }
+.chip-promote:disabled { opacity: 0.55; cursor: default; border-color: var(--success); color: var(--success); }
+.chip-snomed-present { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.12); }
+.chip-snomed-absent { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.1); color: var(--text-muted); text-decoration: line-through; text-decoration-color: rgba(239, 68, 68, 0.5); }
+.chip-code { opacity: 0.7; font-size: 0.75rem; }
+.soap-note-inline { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+/* Diarized conversation bubbles */
+.diarized-view { display: flex; flex-direction: column; gap: 0.6rem; }
+.bubble {
+    max-width: 88%;
+    padding: 0.5rem 0.8rem;
+    border-radius: 12px;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    border: 1px solid var(--border-light);
+}
+.bubble-speaker { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.bubble-doctor { align-self: flex-start; background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.35); }
+.bubble-doctor .bubble-speaker { color: var(--primary); }
+.bubble-patient { align-self: flex-end; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); }
+.bubble-patient .bubble-speaker { color: var(--success); }
+
+/* Doctor's clinical notes panel */
+.doctor-notes-panel {
+    flex: 0 0 auto;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    background: rgba(0, 0, 0, 0.12);
+}
+.doctor-notes-panel summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--primary); }
+.doctor-notes-panel textarea {
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.9rem;
+    resize: vertical;
+}
+.doctor-notes-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.5rem; flex-wrap: wrap; }
+.btn.dictating { background: var(--danger); color: #fff; }
+body[data-theme='light'] .doctor-notes-panel { background: rgba(248, 250, 252, 0.95); }
+body[data-theme='light'] .doctor-notes-panel textarea { background: #fff; color: var(--text-main); }
+body[data-theme='light'] .chip { background: rgba(241, 245, 249, 0.9); }
+.soap-cell { flex: 1; min-width: 0; }
+.final-text-editable { min-height: 3em; }
+.final-text-editable:empty::before { content: ''; }
+.chip-promote.active { background: rgba(16, 185, 129, 0.15); border-color: var(--success); color: var(--success); }
+.chip-promote.active:hover { background: var(--danger); border-color: var(--danger); color: #fff; }

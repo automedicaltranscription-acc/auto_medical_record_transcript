@@ -59,13 +59,32 @@
                 <section class="panel transcript-panel">
                     <div class="panel-header">
                         <h2><i class="fa-solid fa-comment-medical"></i> Live Transcript</h2>
-                    </div>
-                    <div class="panel-body">
-                        <div id="transcript-box" class="transcript-box">
-                            <p class="placeholder">Click "Start Consultation" and begin speaking...</p>
-                            <p id="final-text"></p>
-                            <p id="interim-text" class="interim"></p>
+                        <div class="panel-header-actions">
+                            <button id="btn-toggle-raw" class="btn secondary btn-sm" style="display: none;" title="Switch between diarized view and the editable raw transcript">
+                                <i class="fa-solid fa-pen"></i> Edit Raw
+                            </button>
                         </div>
+                    </div>
+                    <div class="panel-body transcript-panel-body">
+                        <div id="transcript-box" class="transcript-box">
+                            <p class="placeholder">Click "Start Consultation" and begin speaking, or paste a transcript here...</p>
+                            <p id="final-text" class="final-text-editable" contenteditable="true" spellcheck="false"></p>
+                            <p id="interim-text" class="interim"></p>
+                            <div id="diarized-view" class="diarized-view" style="display: none;"></div>
+                        </div>
+                        <details id="doctor-notes-panel" class="doctor-notes-panel">
+                            <summary><i class="fa-solid fa-user-doctor"></i> Doctor's Clinical Notes (Vitals, Labs, Exam, Working Dx)</summary>
+                            <textarea id="doctor-notes-input" rows="4"
+                                placeholder="Optional: Type or dictate silent findings not spoken to patient (e.g., TD 130/80, HR 88x/m, Lab Hb 11.2, Leukosit 12.400, Diagnosa kerja: Faringitis Akut)..."></textarea>
+                            <div class="doctor-notes-actions">
+                                <button id="btn-dictate-notes" class="btn secondary btn-sm" type="button">
+                                    <i class="fa-solid fa-microphone"></i> Dictate Notes
+                                </button>
+                                <button id="btn-reanalyze" class="btn primary btn-sm" type="button">
+                                    <i class="fa-solid fa-rotate"></i> Analyze / Re-Analyze with Notes
+                                </button>
+                            </div>
+                        </details>
                     </div>
                 </section>
 

@@ -15,139 +15,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
-# Import the function from the STT pipeline.
-# Wrapped in try/except because stt_pipeline.py also imports whisper & torch,
-# which are heavy dependencies not installed on the lightweight Vercel deployment.
-# The live demo only uses the Gemini-based SOAP extraction — Whisper is never
-# called server-side (the browser handles transcription via the Web Speech API).
-try:
-    from stt_pipeline import diarize_and_extract_soap_from_text, _flatten
-except ImportError as _e:
-    print(f"[Config] stt_pipeline unavailable ({_e}) — running in Gemini-only mode.")
-    # Provide stub implementations so the rest of the module loads cleanly.
-    # diarize_and_extract_soap_from_text is called by /api/analyze, which still works
-    # because that function only uses Gemini internally (not Whisper).
-    import importlib, types as _types
-    # Re-attempt importing just the functions we need from a stripped import path
-    # by temporarily suppressing the whisper/torch requirement:
-    import sys as _sys, os as _os
-    _stt_mod = _types.ModuleType("stt_pipeline")
-    # Minimal stubs — will be overwritten if partial import succeeds
-    def _stub(*a, **kw): raise RuntimeError("stt_pipeline not available in this environment")
-    _stt_mod.diarize_and_extract_soap_from_text = _stub
-    _stt_mod._flatten = _stub
-    _sys.modules.setdefault("stt_pipeline", _stt_mod)
-    # Try a targeted import that skips the whisper/torch lines
-    try:
-        _stt_path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "stt_pipeline.py")
-        import importlib.util as _ilu
-        _spec = _ilu.spec_from_file_location("stt_pipeline_gemini", _stt_path)
-        # Can't easily skip the top-level imports — fall back to the Gemini-only approach
-        # by importing google-genai directly in server.py for the analyze endpoint.
-        from google import genai as _genai
-        import json as _json
-
-        def diarize_and_extract_soap_from_text(transcript_text: str):
-            """Fallback: call Gemini directly for SOAP extraction (no Whisper)."""
-            import os as _o
-            client = _genai.Client(api_key=_o.environ.get("GEMINI_API_KEY"))
-            prompt = (
-                'You are a clinical documentation assistant. You receive a raw STT transcript '
-                'from a doctor-patient consultation as a numbered list of timestamped segments. '
-                'The conversation may be in English, Bahasa Indonesia, or a mix of both.\n\n'
-
-                'Tasks:\n'
-                '1. Identify Doctor vs Patient from conversational context, regardless of language.\n'
-                '   In Indonesian: the doctor (dokter) asks clinical questions; the patient (pasien) describes symptoms.\n'
-                '2. Label every segment as "Doctor" or "Patient".\n'
-                '3. Extract a structured SOAP record using ONLY evidence that is explicitly present in the transcript.\n\n'
-
-                '=== LANGUAGE RULE (STRICT) ===\n'
-                'Detect the SINGLE dominant language of the dialogue FIRST, before writing anything.\n'
-                '- If the dialogue is in English, every free-text field (summary, chief_complaint, symptoms, '
-                'diagnosis, treatment_plan, etc.) MUST be written entirely in English. Do NOT translate any '
-                'part of it into Bahasa Indonesia or any other language.\n'
-                '- If the dialogue is in Bahasa Indonesia, every free-text field MUST be written entirely in '
-                'Bahasa Indonesia. Do NOT leave any part of it in English.\n'
-                '- Never mix languages within a single field or across fields.\n'
-                '- For enum values, translate them directly (encounter_type: \'konsultasi_awal\', \'tindak_lanjut\', '
-                '\'tinjauan_hasil\', \'lainnya\'; extraction_confidence: \'tinggi\', \'sedang\', \'rendah\') ONLY if the '
-                'dialogue is in Indonesian. If English, use the English enum values shown in the schema.\n'
-                '- Do NOT translate the JSON field names/keys -- those always stay in English exactly as shown.\n\n'
-
-                '=== EVIDENCE RULE (STRICT -- READ CAREFULLY) ===\n'
-                'This is the most important rule. Your job is transcription-to-structure, NOT diagnosis.\n'
-                '- Only include a fact if it was explicitly said by the Doctor or Patient in the transcript.\n'
-                '- Do NOT infer, guess, or "complete" the clinical picture using general medical knowledge.\n'
-                '- If a field has no explicit supporting evidence, leave it as null (single-value fields) or '
-                '[] (list fields). An empty field is the CORRECT output when the conversation does not cover '
-                'that topic -- do not pad it to look complete.\n'
-                '- Never write placeholder text like "not specified", "unknown", or "unclear" -- use null/[] instead.\n\n'
-                '- assessment.diagnosis: Fill this ONLY if the Doctor explicitly states a diagnosis, working '
-                'diagnosis, or clinical impression out loud (e.g. "this sounds like...", "I think you have...", '
-                '"my diagnosis is..."). Pure history-taking conversations often end with NO diagnosis spoken -- '
-                'that is normal and expected. In that case return diagnosis: []. Restating the chief complaint '
-                '(e.g. "chest pain, unspecified etiology") is NOT a diagnosis -- do not invent one.\n'
-                '- assessment.differential_diagnosis: Unlike diagnosis, this field DOES call for standard clinical '
-                'reasoning, the way a real clinician writes it on a note. List plausible differentials a clinician '
-                'would consider given the symptoms, history, and risk factors ACTUALLY STATED in the transcript '
-                '(e.g. stated family history, symptom character, described risk factors). Ground every item in '
-                'something specific that was said. If the Doctor explicitly rules something out or lists '
-                'possibilities out loud, include those too.\n'
-                '- symptoms[]: Include every symptom explicitly described by the patient (or doctor summarizing '
-                'the patient) -- primary AND secondary. This is about not missing what WAS said, never about '
-                'adding what was not.\n'
-                '- additional_notes: Social/environmental factors explicitly mentioned (smoking, living situation, '
-                'work/school exposures, travel). null if none discussed.\n'
-                '- plan.follow_up: The Doctor\'s exact closing instructions, ONLY if actually given. null otherwise.\n'
-                '- objective.physical_exam_findings[]: Observable signs described, and exam findings the doctor '
-                'explicitly states. Do not infer findings that would be "expected" for a diagnosis but were never '
-                'actually mentioned.\n\n'
-
-                '=== DRUG NAME NORMALIZATION ===\n'
-                'The transcript comes from speech-to-text and drug names are often phonetically garbled '
-                '(e.g. "lacetipro" means Lisinopril, "metaforin" means Metformin). Normalize a garbled name to its '
-                'correct spelling ONLY when a medication was clearly mentioned. If uncertain, write the corrected '
-                'name followed by "[STT-corrected]". Never add a medication that was not mentioned at all.\n\n'
-
-                '=== SELF-CHECK BEFORE RESPONDING ===\n'
-                'Before outputting JSON, silently re-check each non-empty field against the transcript: "Can I '
-                'point to the exact line that supports this?" If not, set it back to null/[]. Confirm every '
-                'free-text field is in the single dominant language, and that diagnosis was not invented in a '
-                'conversation that never stated one.\n\n'
-
-                '=== OTHERS ===\n'
-                "If a segment's text appears to end one speaker's turn and begin another's, split it into two diarized_segments entries and estimate a reasonable time split."
-                'Return ONLY valid JSON (no markdown fences, no explanation). Schema:\n'
-                '{\n'
-                '  "diarized_segments": [{"id":0,"speaker":"Doctor","start":0.0,"end":5.0,"text":"..."}],\n'
-                '  "summary": "2-3 sentence clinical summary using only facts stated in the transcript (in conversation language)",\n'
-                '  "encounter_type": "initial_consultation|follow_up|results_review|other",\n'
-                '  "additional_notes": "social/environmental context, or null if none",\n'
-                '  "extraction_confidence": "high|medium|low",\n'
-                '  "subjective": {"chief_complaint":"","symptoms":[],"symptom_onset":"","medical_history":[],"current_medications":[],"allergies":[]},\n'
-                '  "objective": {"physical_exam_findings":[],"vital_signs":null},\n'
-                '  "assessment": {"diagnosis":[],"differential_diagnosis":[]},\n'
-                '  "plan": {"prescribed_medications":[],"treatment_plan":[],"investigations_ordered":[],"referrals":[],"follow_up":"closing instructions or null"}\n'
-                '}\n'
-                f"\nTranscript:\n{transcript_text}"
-            )
-            response = client.models.generate_content(
-                model="gemini-3.1-flash-lite",
-                contents=prompt,
-            )
-            raw = response.text.strip()
-            if raw.startswith("```"):
-                raw = "\n".join(raw.split("\n")[1:])
-                raw = raw.rsplit("```", 1)[0].strip()
-            return _json.loads(raw)
-
-        def _flatten(df):
-            """Passthrough flatten — returns df unchanged in Gemini-only mode."""
-            return df
-
-    except Exception as _e2:
-        print(f"[Config] Gemini-only fallback also failed: {_e2}")
+# SOAP extraction lives in soap_extractor.py (no torch/whisper), so it imports cleanly
+# on lightweight Vercel/Render deployments as well as locally.
+from soap_extractor import diarize_and_extract_soap_from_text, _flatten
 
 # ─────────────────────────────────────────────
 #  Configuration
@@ -291,7 +161,8 @@ class LoginRequest(BaseModel):
 
 
 class AnalyzeRequest(BaseModel):
-    text: str
+    text: str = ""
+    doctor_notes: str | None = ""
 
 
 class CSVRequest(BaseModel):
@@ -386,10 +257,11 @@ async def analyze_text(request: AnalyzeRequest, _user: dict = Depends(get_curren
     Takes the raw transcript text from the frontend, sends it to Gemini for
     Diarization and SOAP extraction, and returns the structured JSON.
     """
-    if not request.text.strip():
+    doctor_notes = (request.doctor_notes or "").strip()
+    if not request.text.strip() and not doctor_notes:
         return JSONResponse(status_code=400, content={"error": "Empty text provided"})
 
-    result = diarize_and_extract_soap_from_text(request.text)
+    result = diarize_and_extract_soap_from_text(request.text, doctor_notes=doctor_notes)
 
     if result is None:
         return JSONResponse(status_code=500, content={"error": "Failed to extract SOAP report."})
