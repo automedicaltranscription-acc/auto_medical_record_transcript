@@ -1,0 +1,774 @@
+Smart hospitals worldwide: a systematic review
+1. Department of Medical Informatics, Faculty of Medicine, Mashhad University of Medical Sciences, Mashhad, Iran
+2. Center for Healthcare Data Modeling, Departments of Biostatistics and Epidemiology, School of Public Health, Shahid Sadoughi University of Medical 
+Sciences, Yazd, Iran
+3. Clinical Research Development Unit, Imam Reza Hospital, Faculty of Medicine, Mashhad University of Medical Sciences, Mashhad, Iran
+* Corresponding author: Seyyed Mohammad Tabatabaei, tabatabaeimh@mums.ac.ir; moh.taba@gmail.com
+Received 27 August 2022; Revised from 23 November 2022; Accepted 27 November 2022
+Citation: Rasoulian-Kasrineh M, Sharifzadeh N, Taheri Soodejani M, Tabatabaei S.M. Smart Hospitals worldwide: A Systematic Review. Physiology and Phar­
+macology 2023; 27: 234-243. http://dx.doi.org/10.61186/phypha.27.3.234
+ABSTRACT
+ABSTRACT
+Keywords:
+Smart Hospital 
+Digital Hospital
+Smart Device 
+Smart Health
+Marjan Rasoulian-Kasrineh1, Nahid Sharifzadeh1, Moslem Taheri-Soodejani2, Seyyed-Mohammad Tabatabaei1,3* iD
+The term “Smart hospital” is a highly comprehensive concept and it has not received the 
+attention it deserves among researchers, as it is more than using a smart tool in a hospital. 
+This study was designed to conduct a review of smart hospitals. In this systematic review, 
+808 studies were identified using keywords through searches on PubMed, Science Direct, 
+Embase, Scopus and IEEE databases. After applying the inclusion and exclusion criteria 
+(705 based on abstracts and titles and 35 after reading full texts) and removing duplicates 
+(43), 25 studies were included in this review. Geographically, of the majority of the articles 
+were from Asia (60%). The highest number of publications was observed in 2012 and 2020. 
+A multidisciplinary team was involved in 72% of the research, and 68% were conducted 
+in more than one research center. Most articles have been published in Q1 quality journals 
+(48%), and high-income countries accounted for the largest percentage (56). Notably, 32% 
+of these studies focused on patient care. RFID technology was the most used technology, 
+featured in 66.67% of the studies, which primarily centered on the implementation of smart 
+hospitals. It should be noted that development or implementation of a smart device in a 
+hospital should not be equated with the implementation of a smart hospital and it is far 
+beyond that.
+www.phypha.ir/ppj
+Review Article
+Physiology and Pharmacology 27 (2023) 234-243
+Nowadays, digital technologies and systems have 
+profoundly influenced various aspects of our daily lives. 
+Without them, everything would seem out of place in 
+modern society (Bucci et al., 2019; He and Li 2019; 
+Hoehe and Thibaut 2022; Krick et al., 2019). The field 
+of healthcare and medicine is one area which has wit­
+nessed significant development through the use of dig­
+ital tools (Howarth et al., 2018; Mathews et al., 2019; 
+Mitchell and Kan). For instance, smart tools play a vital 
+role in the diagnosis and treatment of various diseases 
+(Holzinger et al., 2015; Ricciardi, 2019). Therefore, the 
+development of such technologies and awareness, train­
+ing, and attitude of medical staff and patients towards 
+smart technologies have given rise to a new concept 
+called “smart hospital” (Ilyashenko et al., 2018). 
+Introduction
+
+The term “Digital hospital” was firstly introduced 
+with the aim of transitioning paper-based systems and 
+patient files into electronic health records (EHR) (Ser­
+banati, 2020). Later, in 2007, the triple concept of care, 
+health and cost, was developed, emphasizing the im­
+provement of care and health outcomes while reducing 
+costs in healthcare organizations (Berwick et al., 2008). 
+With the growing acceptance of EHR among the health­
+care society, a substantial volume of clinical and finan­
+cial data was generated, leading to the developments in 
+clinical research, better decision-making for managers, 
+and highlighting the need for technological maturity 
+in that era (Nordo et al., 2019). With the approval of 
+The Health Information Technology for Economic and 
+Clinical Health (HITECH) Act in 2009 exponential­
+ly increased the use of EHR (Nordo et al., 2019; Red­
+head, 2009) Eventually, the term “digital” evolved into 
+“smart”, marking the beginning of efforts to develop 
+smart hospitals, leading to numerous research studies 
+and operational projects in this field (Ilyashenko et al., 
+2018). 
+One of the essential prerequisites for developing a 
+smart hospital is the creation and optimization of clin­
+ical and administrative processes, accompanied by the 
+design and utilization of innovative technologies and 
+equipment. These conditions cannot be met without in­
+terconnected assets (Bygstad and Øvrelid 2020; Rizwan 
+2017; Thakare and Khire, 2014; Vecchia et al., 2012). In 
+this regard, Big Data plays a vital role in smart hospitals 
+since vast amounts of data are automatically generated 
+continuously. The efficient use of this Big Data can re­
+sult in improved care and enhanced functionality (Moro 
+Visconti and Morea, 2020). Smart Hospitals have rev­
+olutionized healthcare service delivery by maximizing 
+efficiency, enhancing care quality, improve existing pro­
+cesses and obtain better patient satisfaction (Garg, 2021; 
+Holzinger et al., 2015; Moro Visconti and Martiniello, 
+2019)
+According to World Health Organization (WHO), the 
+healthcare sector will face a shortage of over 18 million 
+healthcare professionals with insufficient skills in the 
+next decade (Ghebreyesus, 2020). With limited space 
+and human resources resulting in long, high-stress work 
+hours, increasing the number of medical staff is not a 
+sustainable solution to meet the over-increasing needs 
+for healthcare services (Manyisa and van Aswegen, 
+2017). In addition, the ability of smart hospitals to sim­
+plify workflow and better manage patients’ health can 
+address these challenges and rectify current deficiencies 
+(Fischer et al., 2020). Moreover, the use of emerging 
+sciences such as AI1 is essential in the development of 
+smart hospitals (Liu et al., 2018). 
+Despite the advantages of AI and automation, their im­
+plementation has been slow in several fields, including 
+healthcare (Tian et al., 2019). However, it is undeniable 
+technological maturity is inevitable, and the increasing 
+use of novel technologies in healthcare is predictable in 
+the near future (Risling, 2017). 
+Smart hospitals can not only result in improved ser­
+vice provision and quality within hospitals, but can also 
+play a significant role in larger ecosystems, such as 
+smart cities, in providing healthcare services (Oueida et 
+al., 2019). Many believe that the concept of “Smart Hos­
+pital” simply involves the use of smart tools in a hospi­
+tal setting. However, it is much more comprehensive. 
+Smart hospital is a dynamic, digitalized environment 
+at its core, driven by AI and incorporating a multitude 
+of integrated technological innovations, all aimed at 
+delivering maximum and real-time benefits to all con­
+nected individuals (De Almeida et al., 2020; Ilin et al., 
+2018; Moro Visconti and Morea, 2020; Tabatabaei et al., 
+2021). Therefore, recognizing the significance of smart 
+hospitals and considering them as this comprehensive 
+concept, we aim to provide a review of research con­
+ducted in this area.
+Material and Methods
+In this systematic review, articles published before 
+2021 were considered and the York standard framework, 
+proposed by Arksey and O’Malley, were employed to 
+structure the study (Arksey and O’Malley, 2005). The 
+steps in this research align with the five phases outlined 
+by York, which encompass: 
+1.	 Identification of study questions
+2.	 Identification of relevant resources
+3.	 Careful review of the resources
+4.	 Data analysis.
+Gathering, summarizing and reporting the results. 
+Each step will be explained in the following sections. 
+Identification of study questions
+In this study, three main aspects of smart hospitals in­
+cluding general information, design and economic as­
+1. Artificial Intelligence
+Physiology and Pharmacology 27 (2023) 234-243 | 235
+Rasoulian-Kasrineh et al.
+
+pects were investigated. Questions for each aspect were 
+defined though formation of a focus group consisting of 
+medical informatics experts, comprising three faculty 
+members and two Ph.D. students (table 1).
+Identification of relevant studies
+The search team (SMT, NS, MR and MT) developed 
+a comprehensive search strategy to identify and retrieve 
+articles aligned with our research goals and within the 
+parameters set by our inclusion and exclusion criteria. 
+The inclusion criteria included articles in English lan­
+guage published before 2021, irrespective of article af­
+filiations.
+The exclusion criteria included review articles, con­
+ference papers, letters to editor, books, white papers and 
+articles with inaccessible full texts. 
+Search Strategy 
+It is necessary to determine concepts and keywords 
+for a search strategy (Peters et al., 2015). To this end, 
+keywords were selected in the field of smart hospitals 
+based on research goals. Keywords employed in our 
+search included “smart hospital”, “intelligent hospital”, 
+and “digital hospital”. 
+The search team (SMT, NS, MR and MT) used these 
+keywords to formulate the following search strategy for 
+title/abstract fields: (“smart hospital” OR “digital hos­
+pital” OR “intelligent hospital”). The publication years 
+of the articles were set to any articles published before 
+2021. Finally, electronic literature search was conducted 
+on PubMed, Science Direct, Embase, Scopus and IEEE 
+databases. 
+Study Type
+Retrieved articles were categorized based on their 
+type of study through the formation of a focus group and 
+divided into three main categories including implemen­
+tation, architecture and survey studies. Implementation 
+articles pertained to the deployment of specific prod­
+ucts within smart hospitals; architecture articles offered 
+frameworks for smart hospital development and survey 
+articles conducted qualitative studies involving users 
+and stakeholders of smart hospitals, often through inter­
+views or written questionnaires. Notably, the majority of 
+the published articles during the studied period fell into 
+the implementation category (60%), followed by archi­
+tecture articles (36%), with survey articles comprising 
+only 4% of the total publications. 
+Selection of studies
+The research method which is presented as a diagram 
+in figure 1, shows the step-by-step process used to select 
+articles. 
+Following the search, a total of 808 articles (85 
+PubMed, 131 from Science Direct, 115 from Embase 
+articles, 410 from Scopus, and 72 from IEEE) were 
+retrieved. After removing duplicates (43 articles), 765 
+articles remained. The search team (NS, MR and MT) 
+then screened these articles based on our inclusion and 
+exclusion criteria. during this phase, 705 articles were 
+removed after reviewing the title and abstract. While the 
+full texts were investigated for 60 remaining articles. 
+After careful evaluation, 35 articles were extracted, of 
+which 25 were included in the final study. 
+Data analysis
+Two researchers (NS, MR and MT) independently ex­
+tracted relevant data from the retrieved articles, based 
+on study questions and study goals. The extracted data 
+were then compared, and to assess the agreement be­
+TABLE 1: 
+TABLE 1: Study questions and corresponding smart hospital 
+Aspects
+Questions 
+General Information
+What is the distribution of existing articles based on publication year?
+What is the distribution of existing articles based on geographical location?
+What is the quality of the journals publishing these articles?
+What information is available about the specialized teams in these articles?
+Economics
+What is the distribution of the articles based on development index of the publishing countries?
+What is the distribution of the articles based on the GDP of the publishing countries?
+Design
+What is the distribution of the articles based on their goals?
+What are the technologies used in these articles?
+What is the distribution of the articles based on the type of study?
+Smart hospitals worldwide
+Physiology and Pharmacology 27 (2023) 234-243 | 236
+
+tween the two researchers, Kappa coefficient was used 
+which equaled 0.86. In case of disagreement, a third 
+researcher (SMT) was consulted. The final dataset was 
+prepared after thorough evaluation by the team mem­
+bers, incorporating suggestions and comments. 
+Gathering, summarization and reporting of results 
+A table was used to collect data extracted from the ar­
+ticles. Each row represented an individual article, while 
+columns indicated the variables. Then, the table was 
+filled with the collected Data. 
+Frequency analysis, a common method for analyzing 
+data sets, was used to analyze the data based on each 
+variable in our study. The results were presented using 
+various graphs. 
+Results
+The results obtained from this study were categorized 
+into three aspects as presented in table 1: general infor­
+mation, economics and design. Statistically significant 
+results were further categorized based on publication 
+year, geographical location, journal quality, specialized 
+teams, study goals, study technology, and study type.
+ 
+Geographical Location
+The geographical distribution of published articles is 
+presented in figure 2. Asia accounts for the highest num­
+ber of publications at 60%, followed by Europe at 24%. 
+Interestingly, no articles from Africa were included in 
+the study. 
+Publication Year
+Figure 3 shows the distribution of articles by their 
+publication year. Articles related to smart hospitals were 
+published from 2010 onwards, with notable peaks in 
+2012 and 2020. Notably, no articles in 2013 and 2016 
+were retrieved according to our search strategy. 
+Specialized team
+After evaluating the retrieved studies, various disci­
+plines were observed among the authors. A majority of 
+72% of the studies, involved multidisciplinary teams, 
+while the remaining 28% did not. Furthermore, the re­
+sults indicated that multicenter studies, conducted by 
+more than one research center, constitute 68% of the 
+retrieved studies, while single center studies comprise 
+32% (Figure 4). 
+Journal
+48% of the retrieved articles were published in Q1 
+journals, while 16% appeared in Q2 and Q3 journals. 
+Articles published in Q4 journals accounted for 12%, 
+FIGURE 1.
+FIGURE 1. The preferred reporting items for systematic reviews and meta-analyses diagram of the search methodology
+Physiology and Pharmacology 27 (2023) 234-243 | 237
+Rasoulian-Kasrineh et al.
+full
+
+and 8% were published in journals not indexed in ISI. 
+Figure 5 shows the distribution of articles based on their 
+journal quality and development level of their countries. 
+Distribution of articles based on country development 
+and GDP 
+Investigating the published articles based on the level 
+of development as well as GDP of the source countries 
+revealed that both developing and developed countries 
+contributed nearly equally to the published articles 
+(50%). These countries were also divided into three 
+groups of high-, upper middle- and lower middle-in­
+come based on their reported GDP. According to this 
+categorization, 56% were conducted in high-income 
+countries, 36% in upper middle-income countries, and 
+only two articles were published in a lower middle-in­
+come country.
+Goal
+Evaluating the retrieved papers showed a wide vari­
+ety of study goals. These goals were grouped into three 
+main categories: patient care, resource management, 
+and framework (Figure 6). 
+As can be seen in figure 6, 32% of the studies were 
+conducted with the goal of patient care, 20% with the 
+goal of resource management, and 12% with the goal of 
+framework. Furthermore, studies with combined patient 
+care and framework aims made up 8% of the studies 
+FIGURE 2.
+FIGURE 2. Frequency distribution of studies based on their geographical location
+ 
+0
+1
+2
+3
+4
+5
+6
+2005
+2010
+2011
+2012
+2013
+2014
+2015
+2016
+2017
+2018
+2019
+2020
+2005     2010     2011     2012     2013     2014     2015     2016     2017     2018     2019     2020 
+ 
+0
+2
+4
+6
+8
+10
+12
+14
+16
+Europe
+Asia
+Oceania
+America
+FIGURE 3.
+FIGURE 3. Frequency distribution of studies by publication year
+Smart hospitals worldwide
+Physiology and Pharmacology 27 (2023) 234-243 | 238
+
+while the rest has the combined goal of patient care and 
+resource management (28%). 
+Used Technologies
+Evaluating retrieved articles indicated that 24 out of 
+25 articles (96%) incorporated different technologies 
+(table 2). These technologies were employed to make a 
+section, room or device within hospital settings.
+Main Findings
+A smart hospital is a complex concept for which nu­
+merous definitions have been suggested to date. Howev­
+er, one certain part of all these definitions is that a smart 
+hospital contains a wide variety of smart interconnected 
+nodes which minimizes human intervention (De Almei­
+da et al., 2020; Kharbanda et al., 2017; Moro Visconti 
+and Morea, 2020; Peters et al., 2015). According to our 
+investigations, the majority of the investigated articles 
+had used the term “smart hospital” due to its appeal, 
+despite merely implementing a smart tool in a limited 
+portion of the hospital environment. This observation 
+raises concerns, as the concept encompasses far more 
+than these implementations. It can be due to lack of 
+medical informatics or similar specialists in the research 
+teams. Although the field of smart hospitals is currently 
+attractive to journals, researchers must remember that 
+such studies represent only a fraction of what constitutes 
+a smart hospital. According to our results, the trend to­
+ward smart hospitals has been significant, especially in 
+Asia. This is more interesting when we know that the 
+ 
+FIGURE 4.
+FIGURE 4. Frequency distribution of studies based on their specialized team
+ 
+FIGURE 5.
+FIGURE 5. Frequency distribution of articles based on journal quality and country development level
+Physiology and Pharmacology 27 (2023) 234-243 | 239
+Rasoulian-Kasrineh et al.
+
+number of articles published in Asia on this topic ex­
+ceeds that in Europe and the United States. However, 
+the quality of journals in Europe and the United States 
+surpassed those in Asia. In developed countries, the ma­
+jority of studies focused on implementing smart tools, 
+which require substantial financial investments. The 
+emphasis of retrieved studies was mainly on resource 
+management and patient care. We aimed to identify the 
+shared aspects of the published studies by answering 
+several study questions. To this end, we suggested to 
+use three categories of general information, design and 
+economics and identified research questions for each of 
+these categories. 
+General Information
+After analyzing 18 retrieved articles, contrary to our 
+expectations for higher number of published articles re­
+lated to smart hospitals in Europe and the United States, 
+the results indicated that Asian countries, especially 
+those in East Asian had conducted a larger number of 
+TABLE 2: 
+TABLE 2: Technologies used in various studies
+Technology
+2005
+2011
+2012
+2013
+2014
+2015
+2016
+2017
+2018
+2019
+2020
+RFID1
+1
+2
+1#
+-
+1*
+1@
+ 1+
+1$
+-
+1
+-
+-
+-
+Augmented reality
+-
+-
+-
+-
+-
+-
+-
+-
+-
+1
+Nano-chip
+-
+-
+-
+-
+-
+-
+-
+-
+-
+1
+sensor
+-
+1
+1#
+-
+1
+1
+1@
+-
+-
+1
+2
+-
+IOT 2
+-
+1#
+-
+-
+1+
+1$
+-
+1
+1
+-
+2
+ZigBee
+-
+-
+-
+1*
+1+
+-
+-
+-
+-
+-
+Wi-Fi
+1
+-
+1
+-
+-
+-
+-
+-
+-
+-
+-
+None
+-
+-
+-
+-
+-
+-
+-
+-
+1
+1
+1Radio-frequency identification:
+2 IOT:  Internet of things
+Similar articles are marked with “*”, “+”, “#”, “$” and “@” signs      
+FIGURE 6.
+FIGURE 6. Frequency distribution of articles based on Study Goal
+Smart hospitals worldwide
+Physiology and Pharmacology 27 (2023) 234-243 | 240
+
+research studies on this topic. This fact, of course, can be 
+explained somewhat through the vast geographical area 
+of the Asia continent in compared to that of Europe and 
+the United States. The majority of studies on develop­
+ment of smart tools have used RFID and sensors. Based 
+on our search strategies, no studies on the topic of smart 
+hospitals were retrieved in years 2013 and 2016. 
+Economics 
+Researchers in developed countries predominantly 
+published their articles on smart hospitals in Q1 and Q2 
+journals. In contrast, the results indicated that although 
+developing countries had published a larger number of 
+articles, the majority of these appeared in Q3, Q4, and 
+other journals. This difference in journal quality may be 
+attributed to the significant resource requirements for 
+conducting studies in the field of smart hospitals (Uslu 
+et al., 2020). While most studies predict a high return 
+on investment, the initial investment can be challenging 
+in developing countries with limited budgets and other 
+competing priorities. 
+Design
+The results indicated that the majority of retrieved ar­
+ticles focused on resource management and patient care, 
+as these aspects are typically considered high-priority 
+areas in healthcare systems. Furthermore, investigat­
+ing the technologies used in different studies revealed a 
+stronger emphasis t on the use of RFID and sensors as 
+smart tools in hospitals, possibly due to the delineation 
+and prioritization of various levels to transform hospi­
+tals into smart environments.
+According to the results, most studies focused on the 
+utilization and implementation of smart tools within 
+hospitals. A number of studies also discussed the neces­
+sary architectural components of smart hospitals, while 
+only one study investigated the attitudes of stakehold­
+ers. Since most studies explored the implementation of 
+a single smart tool, it appears that these types of articles 
+are easier to publish, especially when the evaluation 
+of the implemented tool is conducted within the same 
+study. This shows a trend toward the implementation of 
+smart tools among researchers and high attractiveness of 
+this topic to journals. 
+Based on our results, the majority of studies were con­
+ducted by researchers with specialties in computer engi­
+neering. Furthermore, the implementation of smart tools 
+in hospital settings was mostly carried out by research­
+ers with diverse specialties, working within multidisci­
+plinary teams. This underscores that the implementation 
+of such tools in smart hospitals necessitates the involve­
+ment of specialists from various disciplines (Kharbanda 
+et al., 2017). 
+Comparison to other studies
+To the best of our knowledge, this is the first systemat­
+ic review in the field of smart hospitals that comprehen­
+sively adopts the concept of a smart hospital.
+Limitations
+This study included several limitations. The primary 
+limitation is the absence of meta-analysis due to a lack 
+of sufficient details obtained from the selected studies. 
+Secondly, the study exclusively included English arti­
+cles, potentially excluding valuable research in oth­
+er languages. Lastly, due to limited access to search 
+engines in Iran, the search was restricted to databases 
+such as Science Direct, PubMed, Scopus, and Embase. 
+Expanding the search to include other databases might 
+yield additional results. 
+Conclusion 
+The concept of a smart hospital is a complex and vast 
+concept, requiring years of collaboration among mul­
+tidisciplinary teams and adherence to various medical 
+standards. Although this concept has yet to reach its ide­
+al maturity, the rapid advancements in technology make 
+the future of healthcare services seem reachable. It’s 
+essential to differentiate between implementing smart 
+tools in hospitals and achieving the status of a smart hos­
+pital. Moreover, since implementation of smart hospital 
+requires a great deal of investment and has a lengthy 
+return on investment duration, therefore, it is expected 
+that academic researchers with limited budgets are only 
+able to develop and implement smart tools in hospital 
+settings. As a result, development of a smart hospital 
+is only possible by large and credible companies. For 
+example, companies like HUAWEI CLOUD and Alca­
+tel-Lucent have made claims regarding implementation 
+of smart hospitals. Alcatel-Lucent’s most significant ser­
+vice involves tracking patients’ precise locations to pro­
+vide timely, high-quality care. HUAWEI, on the other 
+hand, has used Huawei cloud platform to create the tri­
+ple structure of Communication collaboration, Big Data 
+Physiology and Pharmacology 27 (2023) 234-243 | 241
+Rasoulian-Kasrineh et al.
+
+and AI within smart hospital settings. The communica­
+tion infrastructure for these smart hospitals employees 
+various technologies, including Wi-Fi, optic fibers, 5G 
+internet, microwave communication, and eLTE technol­
+ogy. Therefore, it is expected that successful experienc­
+es in the field of smart hospitals can serve as a catalyst 
+for substantial changes in operational attitudes and exe­
+cution methods.
+Conflict of interest
+All authors confirm that there are no competing inter­
+ests to declare.
+Acknowledgements
+We would like to thank the Clinical Research Devel­
+opment Unit, Imam Reza Hospital, Mashhad University 
+of Medical Sciences, for their assistance in this manu­
+script.
+Ethics approval
+This study has the ethical approval from Mashhad 
+University of Medical Sciences (ID: IR.MUMS.MED­
+ICAL.REC.1400.118).
+References
+Arksey H, O’Malley L. Scoping studies: towards a method­
+ological framework. Int J Soc Res Methodol 2005; 8: 19-
+32. https://doi.org/10.1080/1364557032000119616
+Berwick DM, Nolan TW, Whittington J. The triple aim: care, 
+health, and cost. Health affairs 2008; 27: 759-769. https://
+doi.org/10.1377/hlthaff.27.3.759
+Bucci S, Schwannauer M, Berry N. The digital revolution and 
+its impact on mental health care. Psychol Psychother 2019; 
+92: 277-297. https://doi.org/10.1111/papt.12222
+Bygstad B, Øvrelid E. Architectural alignment of process in­
+novation and digital infrastructure in a high-tech hospital. 
+Eur J Inf Syst 2020; 29: 220-237. https://doi.org/10.1080/0
+960085X.2020.1728201
+De Almeida LFF, Pereira LAM, Sodré AC, Mendes LL, Ro­
+drigues JJ, Rabelo RA, et al. Control networks and smart 
+grid teleprotection: Key aspects, technologies, protocols, 
+and case-studies. IEEE Access 2020; 8: 174049-174079. 
+https://doi.org/10.1109/ACCESS.2020.3025235
+Fischer GS, da Rosa Righi R, de Oliveira Ramos G, da Costa 
+CA, Rodrigues JJ. ElHealth: Using Internet of Things and 
+data prediction for elastic management of human resources 
+in smart hospitals. Eng Appl Artif Intell 2020; 87: 103285. 
+https://doi.org/10.1016/j.engappai.2019.103285
+Garg N. Technology in healthcare: vision of smart hospi­
+tals. Handbook of Research on Engineering, Business, and 
+Healthcare Applications of Data Science and Analytics: 
+IGI Global, 2021: 346-362. https://doi.org/10.4018/978-1-
+7998-3053-5.ch016
+Ghebreyesus TA. Urgent health challenges for the next de­
+cade. World Health Organization 2020; 13.
+He T, Li S. A comparative study of digital informal learning: 
+The effects of digital competence and technology expec­
+tancy. Br J Educ Technol 2019; 50: 1744-1758. https://doi.
+org/10.1111/bjet.12778
+Hoehe MR, Thibaut F. Going digital: how technology use 
+may influence human brains and behavior. Dialogues Clin 
+Neurosci 2022; 22(2): 93–97.
+Holzinger A, Röcker C, Ziefle M. From smart health to 
+smart hospitals. Smart Health: Open Problems and Future 
+Challenges 2015: 1-20. https://doi.org/10.1007/978-3-319-
+16226-3_1
+Howarth A, Quesada J, Silva J, Judycki S, Mills PR. The 
+impact of digital health interventions on health-related 
+outcomes in the workplace: a systematic review. Dig­
+ital health 2018; 4: 2055207618770861. https://doi.
+org/10.1177/2055207618770861
+Ilin I, Iliyaschenko O, Konradi A. Business model for smart 
+hospital health organization. SHS Web of Conferences 2018; 
+44: 00041. https://doi.org/10.1051/shsconf/20184400041
+Ilyashenko O, Ilin I, Kurapeev D. Smart Hospital concept and 
+its implementation capabilities based on the incentive ex­
+tension. SHS Web of Conferences 2018; 44: 00040. https://
+doi.org/10.1051/shsconf/20184400040
+Kharbanda V, Bohlin N, Sehlstedt U, Treutiger J. Building the 
+Smart Hospital Agenda. 2017.
+Krick T, Huter K, Domhoff D, Schmidt A, Rothgang H, 
+Wolf-Ostermann K. Digital technology and nursing care: 
+a scoping review on acceptance, effectiveness and efficien­
+cy studies of informal and formal care technologies. BMC 
+Health Serv Res 2019; 19: 1-15. https://doi.org/10.1186/
+s12913-019-4238-3
+Liu B, He K, Zhi G. The impact of big data and artificial in­
+telligence on the future medical model. Journal of Life and 
+Environmental Sciences (PeerJ) 2018; 39: 1-4.
+Manyisa ZM, van Aswegen EJ. Factors affecting working 
+conditions in public hospitals: A literature review. Int J 
+Afr Nurs Sci 2017; 6: 28-38. https://doi.org/10.1016/j.
+ijans.2017.02.002
+Mathews SC, McShea MJ, Hanley CL, Ravitz A, Labrique 
+Smart hospitals worldwide
+Physiology and Pharmacology 27 (2023) 234-243 | 242
+
+A B, Cohen A B. Digital health: a path to validation. NPJ 
+Digit Med 2019; 2: 38. https://doi.org/10.1038/s41746-
+019-0176-z
+Mitchell M, Kan L. Digital technology and the future of 
+health systems. Health Syst Reform [Internet]. 2019; 5 (2): 
+113-20. Journal. https://doi.org/10.1080/23288604.2019.15
+83040
+Moro Visconti R, Martiniello L. Smart hospitals and pa­
+tient-centered governance. Moro Visconti, R., & Mar­
+tiniello, L.(2019). Smart hospitals and patient-centered 
+governance. Corp Ownersh Control 2019; 16. https://doi.
+org/10.22495/cocv16i2art9
+Moro Visconti R, Morea D. Healthcare digitalization and 
+pay-for-performance incentives in smart hospital project 
+financing. Int J Environ Res Public Health 2020; 17: 2318. 
+https://doi.org/10.3390/ijerph17072318
+Nordo AH, Levaux HP, Becnel LB, Galvez J, Rao P, Stem 
+K, et al. Use of EHRs data for clinical research: historical 
+progress and current applications. Learn Health Syst 2019; 
+3: e10076. https://doi.org/10.1002/lrh2.10076
+Oueida S, Aloqaily M, Ionescu S. A smart healthcare reward 
+model for resource allocation in smart city. Multimed Tools 
+Appl 2019; 78: 24573-24594. https://doi.org/10.1007/
+s11042-018-6647-4
+Peters MD, Godfrey C M, McInerney P, Soares C B, Khalil 
+H, Parker D. The Joanna Briggs Institute reviewers’ manual 
+2015: methodology for JBI scoping reviews. 2015.
+Redhead CS. The Health Information Technology for Eco­
+nomic and Clinical Health (HITECH) Act. Journal 2009.
+Ricciardi W. Assessing the impact of digital transformation of 
+health services: Opinion by the Expert Panel on Effective 
+Ways of Investing in Health (EXPH). Eur J Public Health 
+2019; 29: ckz185. 769. https://doi.org/10.1093/eurpub/
+ckz185.769
+Risling T. Educating the nurses of 2025: Technology trends of 
+the next decade. Nurse Educ Pract 2017; 22: 89-92. https://
+doi.org/10.1016/j.nepr.2016.12.007
+Rizwan P. Design and development of low investment smart 
+hospital using internet of things through innovative ap­
+proaches. Biomed Res (0970-938X) 2017; 28.
+Serbanati LD. Health digital state and Smart EHR systems. 
+Inform Med Unlocked 2020; 21: 100494. https://doi.
+org/10.1016/j.imu.2020.100494
+Tabatabaei SM, Kasrineh MR, Sharifzadeh N, Soodejani MT. 
+COVID-19: an Alarm to Move Faster towards “Smart Hos­
+pitals”. Online J Public Health Inform 2021; 13. https://doi.
+org/10.5210/ojphi.v13i1.11515
+Thakare V, Khire G. Role of emerging technology for build­
+ing smart hospital information system. Procedia Econom 
+Bus Adm 2014; 11: 583-588. https://doi.org/10.1016/
+S2212-5671(14)00223-8
+Tian S, Yang W, Le Grange JM, Wang P, Huang W, Ye Z. 
+Smart healthcare: making medical care more intelligent. 
+J Glob Health 2019; 3: 62-65. https://doi.org/10.1016/j.
+glohj.2019.07.001
+Uslu BÇ, Okay E, Dursun E. Analysis of factors affecting IoT-
+based smart hospital design. J Cloud Comput 2020; 9: 1-23. 
+https://doi.org/10.1186/s13677-020-00215-5
+Vecchia GD, Gallo L, Esposito M, Coronato A. An infrastruc­
+ture for smart hospitals. Multimed Tools Appl 2012; 59: 
+341-362. https://doi.org/10.1007/s11042-010-0695-8
+Physiology and Pharmacology 27 (2023) 234-243 | 243
+Rasoulian-Kasrineh et al.

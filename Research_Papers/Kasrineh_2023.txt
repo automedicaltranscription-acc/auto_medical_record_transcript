@@ -1,0 +1,190 @@
+
+Smart hospitals worldwide: a systematic review -  Physiology and Pharmacology
+        Mon, Nov 23, 2026
+[
+Archive
+]
+Remember me
+Create Account
+Reset Password
+Home
+About the Journal 
+Aim and Scope
+Abstracting and Indexing
+Editorial Board
+Journal Archive
+ Accepted Manuscripts
+Last Issue
+All Issues
+Ethics & Editorial Policies
+Guide for Authors
+Guide for Reviewers 
+Submit Your Manuscript
+Contact us
+Volume 27, Issue 3 (September 2023)
+Physiol Pharmacol 2023, 27(3): 234-243
+ |
+Back to browse issues page
+‎
+					10.61186/phypha.27.3.234
+‎
+					20.1001.1.24765236.2023.27.3.2.4
+Download citation:
+BibTeX
+ | 
+RIS
+ | 
+EndNote
+ | 
+Medlars
+ | 
+ProCite
+ | 
+Reference Manager
+ | 
+RefWorks
+Send citation to:
+Mendeley
+Zotero
+RefWorks
+ Rasoulian Kasrineh M,  Sharifzadeh N,  taheri soodejani M,  Tabatabaei S M. Smart hospitals worldwide: a systematic review. , Physiol Pharmacol. 2023; 27 (3) :234-243
+URL: 
+http://ppj.phypha.ir/article-1-2034-en.html
+Smart hospitals worldwide: a systematic review
+ Marjan Rasoulian Kasrineh
+, 
+ Nahid Sharifzadeh
+, 
+ Moslem Taheri soodejani
+,  
+ Seyyed Mohammad Tabatabaei
+*
+Abstract:
+ (9615 Views)
+The term “Smart hospital” is a highly comprehensive concept and it has not received the attention it deserves among researchers, as it is more than using a smart tool in a hospital. This study was designed to conduct a review of smart hospitals. In this systematic review, 808 studies were identified using keywords through searches on PubMed, Science Direct, Embase, Scopus and IEEE databases. After applying the inclusion and exclusion criteria (705 based on abstracts and titles and 35 after reading full texts) and removing duplicates (43), 25 studies were included in this review. Geographically, of the majority of the articles were from Asia (60%). The highest number of publications was observed in 2012 and 2020. A multidisciplinary team was involved in 72% of the research, and 68% were conducted in more than one research center. Most articles have been published in Q1 quality journals (48%), and high-income countries accounted for the largest percentage (56). Notably, 32% of these studies focused on patient care. RFID technology was the most used technology, featured in 66.67% of the studies, which primarily centered on the implementation of smart hospitals. It should be noted that development or implementation of a smart device in a hospital should not be equated with the implementation of a smart hospital and it is far beyond that.
+Keywords: 
+Smart Hospital
+, 
+Digital Hospital
+, 
+Smart Device
+, 
+Smart Health
+Full-Text
+ [PDF 1836 kb]
+ (1769 Downloads)
+                    Type of Manuscript:  
+Review
+ |
+                    Subject: 
+Others
+References
+1. Arksey H, O’Malley L. Scoping studies: towards a methodological framework. Int J Soc Res Methodol 2005; 8: 19-32. [
+DOI:10.1080/1364557032000119616
+] 
+2. Berwick DM, Nolan TW, Whittington J. The triple aim: care, health, and cost. Health affairs 2008; 27: 759-769. [
+DOI:10.1377/hlthaff.27.3.759
+] 
+3. Bucci S, Schwannauer M, Berry N. The digital revolution and its impact on mental health care. Psychol Psychother 2019; 92: 277-297. [
+DOI:10.1111/papt.12222
+] 
+4. Bygstad B, Øvrelid E. Architectural alignment of process innovation and digital infrastructure in a high-tech hospital. Eur J Inf Syst 2020; 29: 220-237. [
+DOI:10.1080/0960085X.2020.1728201
+] 
+5. De Almeida LFF, Pereira LAM, Sodré AC, Mendes LL, Rodrigues JJ, Rabelo RA, et al. Control networks and smart grid teleprotection: Key aspects, technologies, protocols, and case-studies. IEEE Access 2020; 8: 174049-174079. [
+DOI:10.1109/ACCESS.2020.3025235
+] 
+6. Fischer GS, da Rosa Righi R, de Oliveira Ramos G, da Costa CA, Rodrigues JJ. ElHealth: Using Internet of Things and data prediction for elastic management of human resources in smart hospitals. Eng Appl Artif Intell 2020; 87: 103285. [
+DOI:10.1016/j.engappai.2019.103285
+] 
+7. Garg N. Technology in healthcare: vision of smart hospitals. Handbook of Research on Engineering, Business, and Healthcare Applications of Data Science and Analytics: IGI Global, 2021: 346-362. [
+DOI:10.4018/978-1-7998-3053-5.ch016
+] 
+8. Ghebreyesus TA. Urgent health challenges for the next decade. World Health Organization 2020; 13.
+9. He T, Li S. A comparative study of digital informal learning: The effects of digital competence and technology expectancy. Br J Educ Technol 2019; 50: 1744-1758. [
+DOI:10.1111/bjet.12778
+] 
+10. Hoehe MR, Thibaut F. Going digital: how technology use may influence human brains and behavior. Dialogues Clin Neurosci 2022; 22(2): 93–97.
+11. Holzinger A, Röcker C, Ziefle M. From smart health to smart hospitals. Smart Health: Open Problems and Future Challenges 2015: 1-20. [
+DOI:10.1007/978-3-319-16226-3_1
+] 
+12. Howarth A, Quesada J, Silva J, Judycki S, Mills PR. The impact of digital health interventions on health-related outcomes in the workplace: a systematic review. Digital health 2018; 4: 2055207618770861. [
+DOI:10.1177/2055207618770861
+] 
+13. Ilin I, Iliyaschenko O, Konradi A. Business model for smart hospital health organization. SHS Web of Conferences 2018; 44: 00041. [
+DOI:10.1051/shsconf/20184400041
+] 
+14. Ilyashenko O, Ilin I, Kurapeev D. Smart Hospital concept and its implementation capabilities based on the incentive extension. SHS Web of Conferences 2018; 44: 00040. [
+DOI:10.1051/shsconf/20184400040
+] 
+15. Kharbanda V, Bohlin N, Sehlstedt U, Treutiger J. Building the Smart Hospital Agenda. 2017.
+16. Krick T, Huter K, Domhoff D, Schmidt A, Rothgang H, Wolf-Ostermann K. Digital technology and nursing care: a scoping review on acceptance, effectiveness and efficiency studies of informal and formal care technologies. BMC Health Serv Res 2019; 19: 1-15. [
+DOI:10.1186/s12913-019-4238-3
+] 
+17. Liu B, He K, Zhi G. The impact of big data and artificial intelligence on the future medical model. Journal of Life and Environmental Sciences (PeerJ) 2018; 39: 1-4.
+18. Manyisa ZM, van Aswegen EJ. Factors affecting working conditions in public hospitals: A literature review. Int J Afr Nurs Sci 2017; 6: 28-38. [
+DOI:10.1016/j.ijans.2017.02.002
+] 
+19. Mathews SC, McShea MJ, Hanley CL, Ravitz A, Labrique A B, Cohen A B. Digital health: a path to validation. NPJ Digit Med 2019; 2: 38. [
+DOI:10.1038/s41746-019-0176-z
+] 
+20. Mitchell M, Kan L. Digital technology and the future of health systems. Health Syst Reform [Internet]. 2019; 5 (2): 113-20. Journal. [
+DOI:10.1080/23288604.2019.1583040
+] 
+21. Moro Visconti R, Martiniello L. Smart hospitals and patient-centered governance. Moro Visconti, R., & Martiniello, L.(2019). Smart hospitals and patient-centered governance. Corp Ownersh Control 2019; 16. [
+DOI:10.22495/cocv16i2art9
+] 
+22. Moro Visconti R, Morea D. Healthcare digitalization and pay-for-performance incentives in smart hospital project financing. Int J Environ Res Public Health 2020; 17: 2318. [
+DOI:10.3390/ijerph17072318
+] 
+23. Nordo AH, Levaux HP, Becnel LB, Galvez J, Rao P, Stem K, et al. Use of EHRs data for clinical research: historical progress and current applications. Learn Health Syst 2019; 3: e10076. [
+DOI:10.1002/lrh2.10076
+] 
+24. Oueida S, Aloqaily M, Ionescu S. A smart healthcare reward model for resource allocation in smart city. Multimed Tools Appl 2019; 78: 24573-24594. [
+DOI:10.1007/s11042-018-6647-4
+] 
+25. Peters MD, Godfrey C M, McInerney P, Soares C B, Khalil H, Parker D. The Joanna Briggs Institute reviewers’ manual 2015: methodology for JBI scoping reviews. 2015.
+26. Redhead CS. The Health Information Technology for Economic and Clinical Health (HITECH) Act. Journal 2009.
+27. Ricciardi W. Assessing the impact of digital transformation of health services: Opinion by the Expert Panel on Effective Ways of Investing in Health (EXPH). Eur J Public Health 2019; 29: ckz185. 769. [
+DOI:10.1093/eurpub/ckz185.769
+] 
+28. Risling T. Educating the nurses of 2025: Technology trends of the next decade. Nurse Educ Pract 2017; 22: 89-92. [
+DOI:10.1016/j.nepr.2016.12.007
+] 
+29. Rizwan P. Design and development of low investment smart hospital using internet of things through innovative approaches. Biomed Res (0970-938X) 2017; 28.
+30. Serbanati LD. Health digital state and Smart EHR systems. Inform Med Unlocked 2020; 21: 100494. [
+DOI:10.1016/j.imu.2020.100494
+] 
+31. Tabatabaei SM, Kasrineh MR, Sharifzadeh N, Soodejani MT. COVID-19: an Alarm to Move Faster towards “Smart Hospitals”. Online J Public Health Inform 2021; 13. [
+DOI:10.5210/ojphi.v13i1.11515
+] 
+32. Thakare V, Khire G. Role of emerging technology for building smart hospital information system. Procedia Econom Bus Adm 2014; 11: 583-588. [
+DOI:10.1016/S2212-5671(14)00223-8
+] 
+33. Tian S, Yang W, Le Grange JM, Wang P, Huang W, Ye Z. Smart healthcare: making medical care more intelligent. J Glob Health 2019; 3: 62-65. [
+DOI:10.1016/j.glohj.2019.07.001
+] 
+34. Uslu BÇ, Okay E, Dursun E. Analysis of factors affecting IoT-based smart hospital design. J Cloud Comput 2020; 9: 1-23. [
+DOI:10.1186/s13677-020-00215-5
+] 
+35. Vecchia GD, Gallo L, Esposito M, Coronato A. An infrastructure for smart hospitals. Multimed Tools Appl 2012; 59: 341-362. [
+DOI:10.1007/s11042-010-0695-8
+] 
+Rights and permissions
+This work is licensed under a 
+Creative Commons Attribution-NonCommercial 4.0 International License
+.
+Physiology and Pharmacology
+Publisher: 
+Iranian Society of Physiology and Pharmacology
+Unit 2, Number 15, Danesh-Sani (Majd) St., North Kargar St., Tehran, Iran
+ppj@phypha.ir
++98 990 280 93 65
+			+98 21 2242 9768
+Co-Publisher and Office: 
+Neuroscience Research Center, Shahid Beheshti University of Medical Sciences
+Daneshjoo Blvd., Shahid Shahriari Sq., Velenjak, Tehran, Iran
+-----------------------------------------------------------------------------------------------------------------------------------------------
+Copyright © 2022 CC BY-NC 4.0 | Iranian Society of Physiology and Pharmacology
+			Designed & developed by:
+Yektaweb
