@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 885" width="1280" height="885" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+
+  <!-- Clean white background for browser, slides, Figma, Draw.io -->
+  <rect x="0" y="0" width="1280" height="885" fill="#ffffff" />
+
+  <!-- Title & Legend Bar -->
+  <text x="205" y="28" font-size="16" font-weight="700" fill="#0f172a">
+    Smart Hospital EMR — Use Case Diagram (Multi-Role Staff App + Patient Portal)
+  </text>
+  <g font-size="12" fill="#475569">
+    <circle cx="845" cy="23" r="6" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
+    <text x="857" y="27">Built</text>
+    <circle cx="910" cy="23" r="6" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+    <text x="922" y="27">Paused</text>
+    <circle cx="990" cy="23" r="6" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+    <text x="1002" y="27">Planned / Future</text>
+  </g>
+
+  <!-- SYSTEM BOUNDARY 1: UNIFIED STAFF WEB APP -->
+  <rect x="205" y="42" width="840" height="670" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+  <text x="225" y="66" font-size="14" font-weight="700" fill="#0f172a">
+    Smart Hospital Staff Web App (One App, Role-Based Access Control)
+  </text>
+
+  <!-- Workspace 1: Clinical (Doctor) -->
+  <rect x="225" y="138" width="800" height="214" rx="10" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5" />
+  <text x="242" y="160" font-size="13" font-weight="600" fill="#1d4ed8">
+    Clinical Workspace — Role: Doctor
+  </text>
+
+  <!-- Workspace 2: Administrative -->
+  <rect x="225" y="364" width="800" height="184" rx="10" fill="#ffffff" stroke="#d1fae5" stroke-width="1.5" />
+  <text x="242" y="386" font-size="13" font-weight="600" fill="#047857">
+    Administrative Workspace — Role: Admin (SOAP shared with Doctor)
+  </text>
+
+  <!-- Workspace 3: Financial -->
+  <rect x="225" y="560" width="800" height="136" rx="10" fill="#ffffff" stroke="#ede9fe" stroke-width="1.5" />
+  <text x="242" y="582" font-size="13" font-weight="600" fill="#6d28d9">
+    Financial Workspace — Role: Finance / Billing
+  </text>
+
+  <!-- SYSTEM BOUNDARY 2: PATIENT PORTAL -->
+  <rect x="205" y="730" width="840" height="136" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+  <text x="225" y="754" font-size="14" font-weight="700" fill="#0f172a">
+    Patient Portal (Separate External Web / Mobile App)
+  </text>
+
+  <!-- ACTOR CONNECTIONS (solid lines) -->
+  <g stroke="#94a3b8" stroke-width="1.5" fill="none">
+    <!-- Doctor connections -->
+    <line x1="108" y1="209" x2="480" y2="99" />
+    <line x1="108" y1="216" x2="262" y2="204" />
+    <line x1="108" y1="222" x2="345" y2="299" />
+    <line x1="108" y1="226" x2="668" y2="299" />
+    <line x1="108" y1="232" x2="262" y2="429" />
+    <line x1="108" y1="236" x2="542" y2="429" />
+
+    <!-- Admin connections -->
+    <line x1="108" y1="442" x2="485" y2="109" />
+    <line x1="108" y1="456" x2="540" y2="436" />
+    <line x1="108" y1="462" x2="260" y2="504" />
+    <line x1="108" y1="468" x2="668" y2="504" />
+
+    <!-- Finance connections -->
+    <line x1="108" y1="622" x2="495" y2="116" />
+    <line x1="108" y1="636" x2="258" y2="639" />
+    <line x1="108" y1="640" x2="512" y2="639" />
+    <line x1="108" y1="644" x2="770" y2="639" />
+
+    <!-- Patient connections -->
+    <line x1="108" y1="789" x2="268" y2="444" />
+    <line x1="108" y1="806" x2="255" y2="809" />
+    <line x1="108" y1="810" x2="510" y2="809" />
+    <line x1="108" y1="814" x2="785" y2="809" />
+
+    <!-- External System connections -->
+    <line x1="910" y1="299" x2="1115" y2="299" />
+    <line x1="915" y1="504" x2="1115" y2="504" />
+    <line x1="990" y1="639" x2="1115" y2="639" />
+  </g>
+
+  <!-- UML INCLUDE / EXTEND ARROWS -->
+  <g stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4" fill="none">
+    <!-- SOAP includes STT -->
+    <line x1="538" y1="429" x2="511" y2="429" marker-end="url(#arrow-dashed)" />
+    <!-- SNOMED extends SOAP -->
+    <line x1="665" y1="232" x2="665" y2="400" marker-end="url(#arrow-dashed)" />
+    <!-- SOAP includes EMR Chart -->
+    <line x1="600" y1="406" x2="435" y2="229" marker-end="url(#arrow-dashed)" />
+    <!-- CDSS extends CPOE -->
+    <line x1="800" y1="219" x2="548" y2="276" marker-end="url(#arrow-dashed)" />
+    <!-- Insurance Model includes ICD-10 -->
+    <line x1="508" y1="639" x2="490" y2="639" marker-end="url(#arrow-dashed)" />
+    <!-- Billing includes Insurance Model -->
+    <line x1="770" y1="639" x2="750" y2="639" marker-end="url(#arrow-dashed)" />
+    <!-- Portal View Summary includes Portal Login -->
+    <line x1="509" y1="809" x2="484" y2="809" marker-end="url(#arrow-dashed)" />
+  </g>
+
+  <!-- UML Relationship Labels -->
+  <g font-size="12" fill="#475569" text-anchor="middle">
+    <text x="524" y="419">«inc»</text>
+    <text x="698" y="336">«extend»</text>
+    <text x="502" y="336">«include»</text>
+    <text x="688" y="240">«extend»</text>
+    <text x="498" y="628">«inc»</text>
+    <text x="759" y="628">«inc»</text>
+    <text x="496" y="798">«inc»</text>
+  </g>
+
+  <!-- ACTORS (Left) -->
+  <g text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">
+    <!-- Doctor -->
+    <g transform="translate(75,189)">
+      <circle cx="0" cy="0" r="12" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="12" x2="0" y2="38" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="-16" y1="22" x2="16" y2="22" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="38" x2="-12" y2="56" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="38" x2="12" y2="56" stroke="#0f172a" stroke-width="1.8" />
+      <text x="0" y="74">Doctor</text>
+    </g>
+
+    <!-- Admin -->
+    <g transform="translate(75,429)">
+      <circle cx="0" cy="0" r="12" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="12" x2="0" y2="38" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="-16" y1="22" x2="16" y2="22" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="38" x2="-12" y2="56" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="38" x2="12" y2="56" stroke="#0f172a" stroke-width="1.8" />
+      <text x="0" y="74">Admin Staff</text>
+    </g>
+
+    <!-- Finance -->
+    <g transform="translate(75,609)">
+      <circle cx="0" cy="0" r="12" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="12" x2="0" y2="38" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="-16" y1="22" x2="16" y2="22" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="38" x2="-12" y2="56" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="38" x2="12" y2="56" stroke="#0f172a" stroke-width="1.8" />
+      <text x="0" y="74">Finance Staff</text>
+    </g>
+
+    <!-- Patient -->
+    <g transform="translate(75,779)">
+      <circle cx="0" cy="0" r="12" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="12" x2="0" y2="38" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="-16" y1="22" x2="16" y2="22" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="38" x2="-12" y2="56" stroke="#0f172a" stroke-width="1.8" />
+      <line x1="0" y1="38" x2="12" y2="56" stroke="#0f172a" stroke-width="1.8" />
+      <text x="0" y="74">Patient</text>
+    </g>
+  </g>
+
+  <!-- EXTERNAL SYSTEMS (Right) -->
+  <g text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">
+    <g transform="translate(1185,299)">
+      <rect x="-70" y="-30" width="140" height="60" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6" />
+      <text x="0" y="-8" fill="#64748b">«system»</text>
+      <text x="0" y="10">Lab (LIS) &amp; PACS</text>
+    </g>
+    <g transform="translate(1185,504)">
+      <rect x="-70" y="-30" width="140" height="60" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6" />
+      <text x="0" y="-8" fill="#64748b">«system»</text>
+      <text x="0" y="10">SatuSehat (FHIR)</text>
+    </g>
+    <g transform="translate(1185,639)">
+      <rect x="-70" y="-30" width="140" height="60" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6" />
+      <text x="0" y="-8" fill="#64748b">«system»</text>
+      <text x="0" y="10">BPJS / Insurers</text>
+    </g>
+  </g>
+
+  <!-- USE CASE NODES -->
+  <g text-anchor="middle">
+    <!-- Shared RBAC Login -->
+    <g>
+      <ellipse cx="620" cy="99" rx="145" ry="26" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
+      <text x="620" y="96" font-size="12" font-weight="600" fill="#0f172a">Staff Login &amp; Role Check (RBAC)</text>
+      <text x="620" y="112" font-size="12" fill="#15803d">Built (JWT Roles)</text>
+    </g>
+
+    <!-- CLINICAL WORKSPACE -->
+    <g>
+      <ellipse cx="375" cy="204" rx="115" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="375" y="201" font-size="12" font-weight="600" fill="#0f172a">Longitudinal EMR Chart</text>
+      <text x="375" y="217" font-size="12" fill="#1d4ed8">Planned (Near-Term)</text>
+    </g>
+
+    <g>
+      <ellipse cx="655" cy="204" rx="118" ry="27" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+      <text x="655" y="201" font-size="12" font-weight="600" fill="#0f172a">Extract SNOMED-CT Terms</text>
+      <text x="655" y="217" font-size="12" fill="#b45309">Prototype (Paused)</text>
+    </g>
+
+    <g>
+      <ellipse cx="905" cy="204" rx="102" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="905" y="201" font-size="12" font-weight="600" fill="#0f172a">CDSS Safety Alerts</text>
+      <text x="905" y="217" font-size="12" fill="#1d4ed8">Future Scope</text>
+    </g>
+
+    <g>
+      <ellipse cx="465" cy="299" rx="122" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="465" y="296" font-size="12" font-weight="600" fill="#0f172a">Order Meds &amp; Labs (CPOE)</text>
+      <text x="465" y="312" font-size="12" fill="#1d4ed8">Future Scope</text>
+    </g>
+
+    <g>
+      <ellipse cx="790" cy="299" rx="122" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="790" y="296" font-size="12" font-weight="600" fill="#0f172a">Review Lab &amp; Imaging</text>
+      <text x="790" y="312" font-size="12" fill="#1d4ed8">Future Scope</text>
+    </g>
+
+    <!-- ADMINISTRATIVE WORKSPACE -->
+    <g>
+      <ellipse cx="385" cy="429" rx="124" ry="27" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
+      <text x="385" y="426" font-size="12" font-weight="600" fill="#0f172a">Transcribe &amp; Diarize Speech</text>
+      <text x="385" y="442" font-size="12" fill="#15803d">Built (Current Focus)</text>
+    </g>
+
+    <g>
+      <ellipse cx="665" cy="429" rx="126" ry="27" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
+      <text x="665" y="426" font-size="12" font-weight="600" fill="#0f172a">Generate &amp; Edit SOAP Report</text>
+      <text x="665" y="442" font-size="12" fill="#15803d">Built (Current Focus)</text>
+    </g>
+
+    <g>
+      <ellipse cx="385" cy="504" rx="125" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="385" y="501" font-size="12" font-weight="600" fill="#0f172a">Register Patient &amp; Schedule</text>
+      <text x="385" y="517" font-size="12" fill="#1d4ed8">Future Scope</text>
+    </g>
+
+    <g>
+      <ellipse cx="790" cy="504" rx="124" ry="27" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
+      <text x="790" y="501" font-size="12" font-weight="600" fill="#0f172a">Export CSV / FHIR R4</text>
+      <text x="790" y="517" font-size="12" fill="#15803d">CSV Built / FHIR Future</text>
+    </g>
+
+    <!-- FINANCIAL WORKSPACE -->
+    <g>
+      <ellipse cx="372" cy="639" rx="116" ry="27" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+      <text x="372" y="636" font-size="12" font-weight="600" fill="#0f172a">Map Diagnosis to ICD-10</text>
+      <text x="372" y="652" font-size="12" fill="#b45309">Built (Paused)</text>
+    </g>
+
+    <g>
+      <ellipse cx="628" cy="639" rx="120" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="628" y="636" font-size="12" font-weight="600" fill="#0f172a">Insurance Modelling</text>
+      <text x="628" y="652" font-size="12" fill="#1d4ed8">Planned (Next Financial)</text>
+    </g>
+
+    <g>
+      <ellipse cx="882" cy="639" rx="112" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="882" y="636" font-size="12" font-weight="600" fill="#0f172a">Generate Bills &amp; Claims</text>
+      <text x="882" y="652" font-size="12" fill="#1d4ed8">Future Scope</text>
+    </g>
+
+    <!-- PATIENT PORTAL (SEPARATE APP) -->
+    <g>
+      <ellipse cx="368" cy="809" rx="114" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="368" y="806" font-size="12" font-weight="600" fill="#0f172a">Patient Portal Login</text>
+      <text x="368" y="822" font-size="12" fill="#1d4ed8">Future Scope</text>
+    </g>
+
+    <g>
+      <ellipse cx="635" cy="809" rx="126" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="635" y="806" font-size="12" font-weight="600" fill="#0f172a">View Summary &amp; Cost Est.</text>
+      <text x="635" y="822" font-size="12" fill="#1d4ed8">Future Scope</text>
+    </g>
+
+    <g>
+      <ellipse cx="892" cy="809" rx="108" ry="27" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+      <text x="892" y="806" font-size="12" font-weight="600" fill="#0f172a">Book Appointment</text>
+      <text x="892" y="822" font-size="12" fill="#1d4ed8">Future Scope</text>
+    </g>
+  </g>
+</svg>
