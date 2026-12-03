@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartHospital EMR — Longitudinal Patient Chart Prototype</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-text: #ffffff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --success-text: #166534;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --warning-text: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-text: #991b1b;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
+      --purple-text: #6b21a8;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.18);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-text: #ffffff;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --success-text: #86efac;
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --warning-text: #fcd34d;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --danger-text: #fca5a5;
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --purple-text: #ddd6fe;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: var(--primary-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .breadcrumb {
+      color: var(--text-soft);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .patient-select {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { border-color: var(--border-strong); opacity: 0.92; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Patient Sticky Banner */
+    .patient-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .patient-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .patient-name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .patient-name { font-size: 19px; font-weight: 700; margin: 0; }
+    .mrn-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .allergies-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-danger { background: var(--danger-soft); color: var(--danger-text); }
+    .badge-success { background: var(--success-soft); color: var(--success-text); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning-text); }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple-text); }
+    .badge-neutral { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Two-column Workspace */
+    .emr-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .emr-grid { grid-template-columns: 1fr; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body { padding: 14px 16px; }
+
+    /* Visit Timeline */
+    .timeline { display: flex; flex-direction: column; gap: 8px; }
+    .visit-item {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .visit-item:hover { border-color: var(--primary); }
+    .visit-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .visit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+    .visit-title { font-size: 13px; font-weight: 700; margin: 3px 0 4px; color: var(--text); }
+    .visit-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* Problems & Meds Lists */
+    .mini-list { display: flex; flex-direction: column; gap: 8px; }
+    .mini-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .mini-row small { display: block; font-size: 12px; color: var(--text-soft); }
+
+    /* SOAP Grid */
+    .soap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 720px) {
+      .soap-grid { grid-template-columns: 1fr; }
+    }
+    .soap-section {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+    }
+    .soap-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .soap-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .field-block { margin-bottom: 9px; }
+    .field-block:last-child { margin-bottom: 0; }
+    .field-key {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 3px;
+    }
+    .field-val { font-size: 13px; color: var(--text); }
+    .field-input {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+    }
+
+    .vitals-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 600px) {
+      .vitals-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .vital-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .vital-box span { display: block; font-size: 12px; color: var(--text-soft); }
+    .vital-box strong { font-size: 14px; font-weight: 700; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip-present { background: var(--success-soft); color: var(--success-text); padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .chip-denied { background: var(--danger-soft); color: var(--danger-text); padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: line-through; }
+
+    /* Transcript Drawer inside Encounter */
+    details.transcript-box {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 10px 14px;
+    }
+    details.transcript-box summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .turn {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .turn strong { font-size: 12px; display: inline-block; margin-right: 6px; }
+
+    /* Slide-over Hamburger Drawer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 310px;
+      max-width: 86vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 60;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-body { padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+    .nav-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      margin: 0 0 6px 8px;
+    }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nav-item:hover { background: var(--surface-2); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-item.locked { color: var(--text-soft); }
+
+    /* Bottom Dock Navbar */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-md);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+    .dock-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .dock-btn:hover { background: var(--surface-2); color: var(--text); }
+    .dock-btn.active { background: var(--primary); color: var(--primary-text); }
+
+    /* Modal for SOAP STT Consultation */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.52);
+    }
+    .modal-wrap.open { display: flex; }
+    .modal {
+      width: 680px;
+      max-width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+      animation: pulse 1.1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      z-index: 80;
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btn-hamburger" class="icon-btn" title="Open Smart Hospital Dashboard Menu" aria-label="Open Dashboard Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="brand">
+        <div class="brand-badge">H+</div>
+        <span>SmartHospital EMR</span>
+      </div>
+      <div class="breadcrumb">
+        <span>/</span>
+        <span>Clinical Workspace</span>
+        <span>/</span>
+        <select id="patient-select" class="patient-select" aria-label="Select Patient"></select>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <span class="role-pill">Role: Doctor (Dr. Andi Pratama)</span>
+      <button id="btn-theme" class="btn btn-sm" type="button">Dark Mode</button>
+    </div>
+  </header>
+
+  <!-- Slide-Over Big Dashboard Drawer -->
+  <div id="drawer-backdrop" class="backdrop"></div>
+  <aside id="nav-drawer" class="drawer" aria-label="Smart Hospital Navigation">
+    <div class="drawer-header">
+      <div class="brand">
+        <div class="brand-badge">H+</div>
+        <div>
+          <div style="font-size:14px; font-weight:700;">SmartHospital SHIS</div>
+          <div style="font-size:12px; color:var(--text-soft);">Unified RBAC Platform</div>
+        </div>
+      </div>
+      <button id="btn-close-drawer" class="icon-btn" aria-label="Close Menu">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="nav-group-label">Clinical Workspace (Doctor)</div>
+        <button class="nav-item active" onclick="closeDrawer()">
+          <span>Longitudinal EMR Chart</span>
+          <span class="badge badge-primary">Active</span>
+        </button>
+        <button class="nav-item" onclick="closeDrawer(); openSoapModal();">
+          <span>SOAP Transcription (STT)</span>
+          <span class="badge badge-success">Built</span>
+        </button>
+        <button class="nav-item locked" onclick="showToast('CPOE Electronic Orders — Planned Clinical Module')">
+          <span>Electronic Orders (CPOE)</span>
+          <span class="badge badge-neutral">Future</span>
+        </button>
+        <button class="nav-item locked" onclick="showToast('Lab (LIS) & PACS Results — External Integration')">
+          <span>Lab &amp; Imaging Results</span>
+          <span class="badge badge-neutral">Future</span>
+        </button>
+        <button class="nav-item locked" onclick="showToast('CDSS Alerts — Planned Clinical Module')">
+          <span>CDSS Safety Alerts</span>
+          <span class="badge badge-neutral">Future</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="nav-group-label">Administrative Workspace (Admin)</div>
+        <button class="nav-item locked" onclick="showToast('Admin Role Module — Patient Registration & Queue')">
+          <span>Registration (ADT) &amp; Queue</span>
+          <span class="badge badge-neutral">Admin</span>
+        </button>
+        <button class="nav-item locked" onclick="showToast('Admin Role Module — SatuSehat HL7 FHIR R4 Export')">
+          <span>SatuSehat FHIR Sync</span>
+          <span class="badge badge-neutral">Admin</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="nav-group-label">Financial Workspace (Finance)</div>
+        <button class="nav-item locked" onclick="showToast('Finance Role Module — Next Prototype: Insurance Modelling')">
+          <span>Insurance Modelling</span>
+          <span class="badge badge-purple">Next</span>
+        </button>
+        <button class="nav-item locked" onclick="showToast('Finance Role Module — ICD-10 & Billing Claims')">
+          <span>ICD-10 &amp; Billing Claims</span>
+          <span class="badge badge-neutral">Finance</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Patient Banner -->
+    <section class="patient-banner">
+      <div class="patient-identity">
+        <div id="p-avatar" class="avatar">BS</div>
+        <div>
+          <div class="patient-name-row">
+            <h1 id="p-name" class="patient-name">Budi Santoso</h1>
+            <span id="p-mrn" class="mrn-tag">MRN-2026-0482</span>
+            <span id="p-insurance" class="badge badge-primary">BPJS Kesehatan — Kelas 1</span>
+          </div>
+          <div id="p-meta" class="meta-row"></div>
+          <div id="p-allergies" class="allergies-row"></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" type="button" onclick="openSoapModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+          + New Consultation (SOAP STT)
+        </button>
+      </div>
+    </section>
+
+    <!-- 2-Column Longitudinal EMR Layout -->
+    <div class="emr-grid">
+      <!-- Left Column: Timeline, Vitals Trend, Problem List, Meds -->
+      <div class="stack">
+        <!-- Longitudinal Visit History -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Visit Timeline</h2>
+            <span id="visit-count" class="badge badge-neutral">3 Visits</span>
+          </div>
+          <div class="card-body">
+            <div id="visit-timeline" class="timeline"></div>
+          </div>
+        </section>
+
+        <!-- Longitudinal Vitals Trend Chart -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Blood Pressure Trend (Longitudinal)</h2>
+            <span class="badge badge-success">Improving</span>
+          </div>
+          <div class="card-body">
+            <div id="vitals-chart"></div>
+            <div style="font-size:12px; color:var(--text-soft); margin-top:6px;">
+              Systolic (blue) &amp; Diastolic (green) across recorded visits in mmHg.
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Problems -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Active Problem List</h2>
+          </div>
+          <div class="card-body">
+            <div id="problem-list" class="mini-list"></div>
+          </div>
+        </section>
+
+        <!-- Active Medications -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Active Medications</h2>
+          </div>
+          <div class="card-body">
+            <div id="med-list" class="mini-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Selected Encounter & SOAP Report -->
+      <div class="stack">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="enc-title" class="card-title">Encounter SOAP Report</h2>
+              <div id="enc-meta" style="font-size:12px; color:var(--text-soft); margin-top:3px;"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span id="enc-icd" class="badge badge-warning"></span>
+              <button id="btn-edit-soap" class="btn btn-sm" type="button">Edit SOAP</button>
+              <button id="btn-export-csv" class="btn btn-sm" type="button">Export CSV</button>
+              <button class="btn btn-sm" type="button" onclick="showToast('Sent SOAP + ICD-10 to Finance Workspace (Insurance Modelling Preview)')">
+                Send to Finance →
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Vitals Snapshot for Selected Visit -->
+            <div id="enc-vitals" class="vitals-strip"></div>
+
+            <!-- 4-Quadrant SOAP View -->
+            <div id="soap-grid" class="soap-grid"></div>
+
+            <!-- Archived Diarized Transcript -->
+            <details class="transcript-box">
+              <summary>Archived Consultation Transcript (Doctor / Patient Diarization)</summary>
+              <div id="enc-transcript"></div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Bottom Quick-Switch Navbar -->
+  <nav class="bottom-dock" aria-label="Quick Module Switcher">
+    <button id="dock-emr" class="dock-btn active" type="button" onclick="setActiveDock('emr')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+      </svg>
+      EMR Chart
+    </button>
+    <button id="dock-soap" class="dock-btn" type="button" onclick="openSoapModal()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="22"></line>
+      </svg>
+      SOAP STT
+    </button>
+    <button class="dock-btn" type="button" onclick="showToast('Insurance Modelling Prototype — Finance Role (Coming Next)')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      Insurance Model
+    </button>
+    <button class="dock-btn" type="button" onclick="openDrawer()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      All Modules
+    </button>
+  </nav>
+
+  <!-- Integrated SOAP STT Quick-Consultation Modal -->
+  <div id="soap-modal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <h2 id="modal-title" class="card-title">New Consultation — SOAP Speech-to-Text</h2>
+          <div id="modal-patient-sub" style="font-size:12px; color:var(--text-soft); margin-top:2px;"></div>
+        </div>
+        <button class="icon-btn" type="button" onclick="closeSoapModal()">✕</button>
+      </div>
+      <div class="card-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--surface-2); padding:12px; border-radius:10px; border:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="rec-dot" class="pulse-dot" style="display:none;"></span>
+            <span id="rec-status" style="font-size:13px; font-weight:600;">Ready to record consultation</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-sim-start" class="btn btn-primary btn-sm" type="button" onclick="simulateRecording()">Start Consultation</button>
+            <button id="btn-sim-save" class="btn btn-danger btn-sm" type="button" disabled onclick="saveSimulatedVisit()">Stop &amp; Save to EMR Chart</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-key">Live Diarized Transcript (Prototype Simulation)</div>
+          <div id="sim-transcript" style="min-height:110px; padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); font-size:13px; color:var(--text-muted);">
+            Click <strong>Start Consultation</strong> to simulate your existing SOAP STT pipeline recording a new follow-up visit and saving it straight into this patient's Longitudinal EMR Timeline.
+          </div>
+        </div>
+
+        <div style="font-size:12px; color:var(--text-soft);">
+          In the full system, this opens your existing <code>/api/analyze</code> Gemini SOAP pipeline and persists the structured output directly under the active patient's MRN.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PATIENTS = [
+      {
+        id: "P1",
+        initials: "BS",
+        name: "Budi Santoso",
+        mrn: "MRN-2026-0482",
+        ageSex: "58 y/o Male",
+        dob: "14 May 1968",
+        blood: "O+",
+        insurance: "BPJS Kesehatan — Kelas 1",
+        allergies: ["Penicillin (Rash)", "Aspirin (GI Bleeding)"],
+        problems: [
+          { name: "Congestive Heart Failure", code: "I50.0", since: "Aug 2026" },
+          { name: "Essential Hypertension", code: "I10", since: "Mar 2024" }
+        ],
+        meds: [
+          { name: "Furosemide 40 mg", sig: "1x daily (morning)" },
+          { name: "Bisoprolol 2.5 mg", sig: "1x daily" },
+          { name: "Candesartan 8 mg", sig: "1x daily" }
+        ],
+        visits: [
+          {
+            id: "V3",
+            date: "01 Dec 2026",
+            shortDate: "Dec 01",
+            type: "Cardiology Follow-up",
+            doctor: "Dr. Andi Pratama, Sp.JP",
+            source: "AI SOAP Transcription (95%)",
+            icd10: "I50.0 • AUTO_ACCEPT (0.91)",
+            vitals: { bp: "128/82", sys: 128, dia: 82, hr: "74 bpm", spo2: "98%", temp: "36.6°C" },
+            soap: {
+              chief_complaint: "Routine heart failure follow-up; shortness of breath markedly improved.",
+              symptoms_present: ["Mild ankle fatigue", "Occasional dry cough"],
+              symptoms_denied: ["Chest pain", "Orthopnea", "Palpitations"],
+              history: "History of CHF (Aug 2026) and hypertension; adherent to Furosemide and Bisoprolol.",
+              exam: "Lungs clear bilaterally; minimal trace pretibial edema; regular heart rhythm S1/S2.",
+              diagnosis: "Compensated Congestive Heart Failure (NYHA Class II)",
+              differential: "ACE/ARB-related mild cough, venous insufficiency",
+              medications: "Continue Furosemide 40 mg OD, Bisoprolol 2.5 mg OD, Candesartan 8 mg OD.",
+              plan: "Low-sodium diet (<2g/day), daily weight log, fluid limit 1.5L/day.",
+              investigations: "Serum electrolytes & creatinine panel at next visit.",
+              follow_up: "Return in 4 weeks (Cardiology Outpatient)."
+            },
+            transcript: [
+              { speaker: "Doctor", text: "Selamat pagi Pak Budi, bagaimana sesak napasnya dalam dua minggu terakhir?" },
+              { speaker: "Patient", text: "Sudah jauh berkurang dok, tidur malam juga tidak perlu bantal tinggi lagi. Cuma kadang agak capek di kaki." },
+              { speaker: "Doctor", text: "Ada nyeri dada atau berdebar-debar?" },
+              { speaker: "Patient", text: "Tidak ada dok. Obat Furosemide dan Bisoprolol saya minum rutin setiap pagi." }
+            ]
+          },
+          {
+            id: "V2",
+            date: "14 Oct 2026",
+            shortDate: "Oct 14",
+            type: "Outpatient Post-ER Check",
+            doctor: "Dr. Andi Pratama, Sp.JP",
+            source: "AI SOAP Transcription (92%)",
+            icd10: "I50.0 • AUTO_ACCEPT (0.87)",
+            vitals: { bp: "142/88", sys: 142, dia: 88, hr: "84 bpm", spo2: "96%", temp: "36.7°C" },
+            soap: {
+              chief_complaint: "Mild exertional dyspnea when climbing stairs.",
+              symptoms_present: ["Exertional dyspnea", "Mild leg swelling"],
+              symptoms_denied: ["Syncope", "Chest tightness"],
+              history: "Discharged from ER in August for acute decompensated heart failure.",
+              exam: "Mild bilateral basal crackles; +1 pitting ankle edema.",
+              diagnosis: "Congestive Heart Failure — recovering post-decompensation",
+              differential: "Hypertensive heart disease",
+              medications: "Added Candesartan 8 mg OD; continued Furosemide 40 mg & Bisoprolol 2.5 mg.",
+              plan: "Strict BP log twice daily; reduce salt intake.",
+              investigations: "Echocardiogram scheduled via PACS/Cardiology.",
+              follow_up: "Review in 6 weeks."
+            },
+            transcript: [
+              { speaker: "Doctor", text: "Setelah pulang dari IGD bulan Agustus kemarin, masih terasa ngos-ngosan saat jalan?" },
+              { speaker: "Patient", text: "Kalau naik tangga masih agak sesak sedikit dok, dan mata kaki sore-sore agak bengkak." }
+            ]
+          },
+          {
+            id: "V1",
+            date: "03 Aug 2026",
+            shortDate: "Aug 03",
+            type: "ER Admission — Acute Dyspnea",
+            doctor: "Dr. Maya Sari (ER)",
+            source: "Manual EMR Summary",
+            icd10: "I50.0 • FLAG_FOR_REVIEW (0.58)",
+            vitals: { bp: "158/96", sys: 158, dia: 96, hr: "102 bpm", spo2: "92%", temp: "36.8°C" },
+            soap: {
+              chief_complaint: "Progressive shortness of breath at rest and bilateral leg swelling for 4 days.",
+              symptoms_present: ["Dyspnea at rest", "Orthopnea", "Bilateral leg edema"],
+              symptoms_denied: ["Fever", "Productive sputum"],
+              history: "Uncontrolled hypertension for 2 years; missed antihypertensive meds for 3 weeks.",
+              exam: "Bibasilar rales, elevated JVP, +2 pitting edema bilaterally.",
+              diagnosis: "Acute Decompensated Heart Failure",
+              differential: "Acute coronary syndrome, pneumonia",
+              medications: "IV Furosemide 40 mg stat, O2 nasal cannula 3 L/min.",
+              plan: "Stabilize oxygenation, diuresis monitoring, cardiology consult.",
+              investigations: "Chest X-Ray (PACS), ECG, Troponin I, BNP.",
+              follow_up: "Cardiology outpatient review after stabilization."
+            },
+            transcript: [
+              { speaker: "Doctor", text: "Sesak napasnya sudah berapa hari Pak?" },
+              { speaker: "Patient", text: "Sudah empat hari dok, semalam tidak bisa tidur telentang sama sekali." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "P2",
+        initials: "SR",
+        name: "Siti Rahmawati",
+        mrn: "MRN-2026-0915",
+        ageSex: "34 y/o Female",
+        dob: "22 Sep 1992",
+        blood: "A+",
+        insurance: "Private — Prudential Gold",
+        allergies: ["Sulfa Drugs (Hives)"],
+        problems: [
+          { name: "Mild Intermittent Asthma", code: "J45.9", since: "Jan 2023" },
+          { name: "Acute Pharyngitis", code: "J02.9", since: "Nov 2026" }
+        ],
+        meds: [
+          { name: "Salbutamol Inhaler", sig: "PRN wheezing" },
+          { name: "Paracetamol 500 mg", sig: "3x daily PRN fever" }
+        ],
+        visits: [
+          {
+            id: "V201",
+            date: "27 Nov 2026",
+            shortDate: "Nov 27",
+            type: "General Outpatient Consult",
+            doctor: "Dr. Andi Pratama",
+            source: "AI SOAP Transcription (96%)",
+            icd10: "J02.9 • Pending Non-Cardio Mapper",
+            vitals: { bp: "116/74", sys: 116, dia: 74, hr: "86 bpm", spo2: "99%", temp: "37.8°C" },
+            soap: {
+              chief_complaint: "Sore throat and mild fever for 2 days.",
+              symptoms_present: ["Sore throat", "Low-grade fever", "Painful swallowing"],
+              symptoms_denied: ["Shortness of breath", "Wheezing"],
+              history: "History of mild asthma; no recent inhaler use.",
+              exam: "Erythematous pharynx without tonsillar exudates; lungs clear.",
+              diagnosis: "Acute Viral Pharyngitis",
+              differential: "Streptococcal pharyngitis",
+              medications: "Paracetamol 500 mg TID PRN, warm saline gargles.",
+              plan: "Rest, hydration, return if fever >3 days or breathing worsens.",
+              investigations: "None required unless symptoms persist.",
+              follow_up: "PRN / 5 days if no improvement."
+            },
+            transcript: [
+              { speaker: "Doctor", text: "Keluhannya apa hari ini Bu Siti?" },
+              { speaker: "Patient", text: "Tenggorokan sakit buat menelan sejak dua hari lalu dan badan agak meriang dok." }
+            ]
+          },
+          {
+            id: "V200",
+            date: "10 Jun 2026",
+            shortDate: "Jun 10",
+            type: "Asthma Routine Review",
+            doctor: "Dr. Andi Pratama",
+            source: "AI SOAP Transcription (93%)",
+            icd10: "J45.9 • Routine Review",
+            vitals: { bp: "118/76", sys: 118, dia: 76, hr: "76 bpm", spo2: "99%", temp: "36.5°C" },
+            soap: {
+              chief_complaint: "Routine asthma checkup and inhaler refill.",
+              symptoms_present: ["Occasional dust-triggered cough"],
+              symptoms_denied: ["Nighttime wheezing", "Chest tightness"],
+              history: "Well-controlled mild asthma.",
+              exam: "Clear breath sounds bilaterally; no wheezing.",
+              diagnosis: "Well-Controlled Mild Intermittent Asthma",
+              differential: "Allergic rhinitis",
+              medications: "Refill Salbutamol MDI PRN.",
+              plan: "Continue trigger avoidance.",
+              investigations: "Peak flow normal.",
+              follow_up: "6 months."
+            },
+            transcript: [
+              { speaker: "Doctor", text: "Dalam enam bulan terakhir sering kambuh asmanya Bu?" },
+              { speaker: "Patient", text: "Jarang sekali dok, paling batuk sedikit kalau kena debu." }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let currentPatientIdx = 0;
+    let currentVisitIdx = 0;
+    let isEditing = false;
+
+    const patientSelect = document.getElementById("patient-select");
+
+    function initPatientSelect() {
+      patientSelect.innerHTML = PATIENTS.map((p, i) =>
+        `<option value="${i}">${p.name} (${p.mrn})</option>`
+      ).join("");
+      patientSelect.addEventListener("change", (e) => {
+        currentPatientIdx = Number(e.target.value);
+        currentVisitIdx = 0;
+        isEditing = false;
+        renderAll();
+      });
+    }
+
+    function renderAll() {
+      const p = PATIENTS[currentPatientIdx];
+      const v = p.visits[currentVisitIdx];
+
+      // Banner
+      document.getElementById("p-avatar").textContent = p.initials;
+      document.getElementById("p-name").textContent = p.name;
+      document.getElementById("p-mrn").textContent = p.mrn;
+      document.getElementById("p-insurance").textContent = p.insurance;
+      document.getElementById("p-meta").innerHTML = `
+        <span><strong>${p.ageSex}</strong></span>
+        <span>DOB: ${p.dob}</span>
+        <span>Blood: <strong>${p.blood}</strong></span>
+      `;
+      document.getElementById("p-allergies").innerHTML =
+        `<span style="font-size:12px; font-weight:700; color:var(--text-soft);">Allergies:</span>` +
+        p.allergies.map(a => `<span class="badge badge-danger">⚠ ${a}</span>`).join("");
+
+      // Timeline
+      document.getElementById("visit-count").textContent = `${p.visits.length} Visits`;
+      document.getElementById("visit-timeline").innerHTML = p.visits.map((visit, idx) => `
+        <button class="visit-item ${idx === currentVisitIdx ? "active" : ""}" onclick="selectVisit(${idx})">
+          <div class="visit-top">
+            <span>${visit.date}</span>
+            <span>BP ${visit.vitals.bp}</span>
+          </div>
+          <div class="visit-title">${visit.type}</div>
+          <div class="visit-sub">${visit.soap.diagnosis}</div>
+        </button>
+      `).join("");
+
+      // Vitals Sparkline Chart (oldest -> newest)
+      renderVitalsChart([...p.visits].reverse());
+
+      // Problems & Meds
+      document.getElementById("problem-list").innerHTML = p.problems.map(pr => `
+        <div class="mini-row">
+          <div><strong>${pr.name}</strong><small>Since ${pr.since}</small></div>
+          <span class="badge badge-warning">${pr.code}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("med-list").innerHTML = p.meds.map(m => `
+        <div class="mini-row">
+          <div><strong>${m.name}</strong><small>${m.sig}</small></div>
+          <span class="badge badge-success">Active</span>
+        </div>
+      `).join("");
+
+      // Encounter Header
+      document.getElementById("enc-title").textContent = `${v.type} — ${v.date}`;
+      document.getElementById("enc-meta").textContent = `${v.doctor} • Source: ${v.source}`;
+      document.getElementById("enc-icd").textContent = `ICD-10: ${v.icd10}`;
+      document.getElementById("btn-edit-soap").textContent = isEditing ? "Save SOAP" : "Edit SOAP";
+
+      // Vitals Strip
+      document.getElementById("enc-vitals").innerHTML = `
+        <div class="vital-box"><span>Blood Pressure</span><strong>${v.vitals.bp} mmHg</strong></div>
+        <div class="vital-box"><span>Heart Rate</span><strong>${v.vitals.hr}</strong></div>
+        <div class="vital-box"><span>SpO₂</span><strong>${v.vitals.spo2}</strong></div>
+        <div class="vital-box"><span>Temperature</span><strong>${v.vitals.temp}</strong></div>
+      `;
+
+      // SOAP Cards
+      const s = v.soap;
+      const field = (label, key, value, rows = 2) => isEditing
+        ? `<div class="field-block"><div class="field-key">${label}</div><textarea class="field-input" data-key="${key}" rows="${rows}">${value}</textarea></div>`
+        : `<div class="field-block"><div class="field-key">${label}</div><div class="field-val">${value}</div></div>`;
+
+      const symptomChips = `
+        <div class="field-block">
+          <div class="field-key">Extracted Symptoms (Present / Denied)</div>
+          <div class="chips">
+            ${s.symptoms_present.map(x => `<span class="chip-present">+ ${x}</span>`).join("")}
+            ${s.symptoms_denied.map(x => `<span class="chip-denied">${x}</span>`).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("soap-grid").innerHTML = `
+        <div class="soap-section">
+          <div class="soap-label">
+            <span class="soap-letter" style="background:var(--primary-soft); color:var(--primary);">S</span>
+            Subjective
+          </div>
+          ${field("Chief Complaint", "chief_complaint", s.chief_complaint)}
+          ${symptomChips}
+          ${field("Medical History", "history", s.history)}
+        </div>
+
+        <div class="soap-section">
+          <div class="soap-label">
+            <span class="soap-letter" style="background:var(--success-soft); color:var(--success-text);">O</span>
+            Objective
+          </div>
+          ${field("Physical Exam Findings", "exam", s.exam, 4)}
+        </div>
+
+        <div class="soap-section">
+          <div class="soap-label">
+            <span class="soap-letter" style="background:var(--warning-soft); color:var(--warning-text);">A</span>
+            Assessment
+          </div>
+          ${field("Working Diagnosis", "diagnosis", s.diagnosis)}
+          ${field("Differential Diagnosis", "differential", s.differential)}
+        </div>
+
+        <div class="soap-section">
+          <div class="soap-label">
+            <span class="soap-letter" style="background:var(--purple-soft); color:var(--purple-text);">P</span>
+            Plan
+          </div>
+          ${field("Prescribed Medications", "medications", s.medications)}
+          ${field("Treatment Plan", "plan", s.plan)}
+          ${field("Investigations Ordered", "investigations", s.investigations, 1)}
+          ${field("Follow-Up", "follow_up", s.follow_up, 1)}
+        </div>
+      `;
+
+      // Diarized Transcript
+      document.getElementById("enc-transcript").innerHTML = v.transcript.map(t => `
+        <div class="turn">
+          <strong style="color:${t.speaker === "Doctor" ? "var(--primary)" : "var(--success-text)"};">${t.speaker}:</strong>
+          <span>${t.text}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderVitalsChart(orderedVisits) {
+      const w = 316, h = 128, padL = 34, padR = 16, padT = 16, padB = 26;
+      const minV = 60, maxV = 175;
+      const stepX = orderedVisits.length > 1 ? (w - padL - padR) / (orderedVisits.length - 1) : 0;
+      const yPos = val => padT + ((maxV - val) / (maxV - minV)) * (h - padT - padB);
+
+      const sysPts = orderedVisits.map((v, i) => [padL + i * stepX, yPos(v.vitals.sys)]);
+      const diaPts = orderedVisits.map((v, i) => [padL + i * stepX, yPos(v.vitals.dia)]);
+      const toPath = pts => pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+
+      document.getElementById("vitals-chart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" style="display:block;">
+          ${[80, 120, 160].map(g => `
+            <line x1="${padL}" y1="${yPos(g)}" x2="${w - padR}" y2="${yPos(g)}" stroke="var(--border)" stroke-dasharray="3,3" />
+            <text x="${padL - 6}" y="${yPos(g) + 4}" font-size="11" text-anchor="end" fill="var(--text-soft)">${g}</text>
+          `).join("")}
+          <path d="${toPath(sysPts)}" fill="none" stroke="var(--primary)" stroke-width="2.4" />
+          <path d="${toPath(diaPts)}" fill="none" stroke="var(--success)" stroke-width="2.4" />
+          ${orderedVisits.map((v, i) => `
+            <circle cx="${sysPts[i][0]}" cy="${sysPts[i][1]}" r="4" fill="var(--primary)" />
+            <circle cx="${diaPts[i][0]}" cy="${diaPts[i][1]}" r="4" fill="var(--success)" />
+            <text x="${sysPts[i][0]}" y="${h - 6}" font-size="11" text-anchor="middle" fill="var(--text-soft)">${v.shortDate}</text>
+          `).join("")}
+        </svg>
+      `;
+    }
+
+    function selectVisit(idx) {
+      currentVisitIdx = idx;
+      isEditing = false;
+      renderAll();
+    }
+
+    document.getElementById("btn-edit-soap").addEventListener("click", () => {
+      if (isEditing) {
+        const soap = PATIENTS[currentPatientIdx].visits[currentVisitIdx].soap;
+        document.querySelectorAll(".field-input").forEach(el => {
+          soap[el.dataset.key] = el.value;
+        });
+        isEditing = false;
+        showToast("SOAP changes saved to patient EMR chart");
+      } else {
+        isEditing = true;
+      }
+      renderAll();
+    });
+
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const p = PATIENTS[currentPatientIdx];
+      const v = p.visits[currentVisitIdx];
+      const rows = [
+        ["MRN", "Patient", "Date", "Type", "Diagnosis", "ICD10", "BP", "Plan"],
+        [p.mrn, p.name, v.date, v.type, v.soap.diagnosis, v.icd10, v.vitals.bp, v.soap.plan]
+      ];
+      const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${p.mrn}_${v.id}_soap.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported SOAP report CSV");
+    });
+
+    // Drawer Controls
+    const drawer = document.getElementById("nav-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    function openDrawer() { drawer.classList.add("open"); backdrop.classList.add("open"); }
+    function closeDrawer() { drawer.classList.remove("open"); backdrop.classList.remove("open"); }
+    document.getElementById("btn-hamburger").addEventListener("click", openDrawer);
+    document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    // Theme Toggle
+    const themeBtn = document.getElementById("btn-theme");
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      themeBtn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+
+    // Bottom Dock & SOAP Modal Simulation
+    function setActiveDock(which) {
+      document.getElementById("dock-emr").classList.toggle("active", which === "emr");
+      document.getElementById("dock-soap").classList.toggle("active", which === "soap");
+    }
+
+    function openSoapModal() {
+      const p = PATIENTS[currentPatientIdx];
+      document.getElementById("modal-patient-sub").textContent = `Active Patient: ${p.name} (${p.mrn})`;
+      document.getElementById("rec-dot").style.display = "none";
+      document.getElementById("rec-status").textContent = "Ready to record consultation";
+      document.getElementById("btn-sim-start").disabled = false;
+      document.getElementById("btn-sim-save").disabled = true;
+      document.getElementById("sim-transcript").innerHTML =
+        `Click <strong>Start Consultation</strong> to simulate your existing SOAP STT pipeline recording a new follow-up visit and saving it straight into this patient's Longitudinal EMR Timeline.`;
+      document.getElementById("soap-modal").classList.add("open");
+      setActiveDock("soap");
+    }
+
+    function closeSoapModal() {
+      document.getElementById("soap-modal").classList.remove("open");
+      setActiveDock("emr");
+    }
+
+    function simulateRecording() {
+      document.getElementById("rec-dot").style.display = "inline-block";
+      document.getElementById("rec-status").textContent = "Listening & Diarizing (Live Web Speech API)...";
+      document.getElementById("btn-sim-start").disabled = true;
+      document.getElementById("btn-sim-save").disabled = false;
+      document.getElementById("sim-transcript").innerHTML = `
+        <div class="turn"><strong style="color:var(--primary);">Doctor:</strong> Bagaimana kondisinya minggu ini setelah dosis obat disesuaikan?</div>
+        <div class="turn"><strong style="color:var(--success-text);">Patient:</strong> Sudah jauh lebih enak dok, aktivitas harian lancar, tidak ada sesak atau pusing.</div>
+        <div class="turn"><strong style="color:var(--primary);">Doctor:</strong> Tekanan darah hari ini bagus di 122/78. Kita lanjutkan obat rutin dan cek lab kontrol bulan depan ya.</div>
+      `;
+    }
+
+    function saveSimulatedVisit() {
+      const p = PATIENTS[currentPatientIdx];
+      const newVisit = {
+        id: "V" + (Date.now() % 10000),
+        date: "Today (Live Demo)",
+        shortDate: "Today",
+        type: "Live AI SOAP Follow-up",
+        doctor: "Dr. Andi Pratama",
+        source: "AI SOAP Transcription (97%)",
+        icd10: p.problems[0].code + " • AUTO_ACCEPT (0.94)",
+        vitals: { bp: "122/78", sys: 122, dia: 78, hr: "72 bpm", spo2: "99%", temp: "36.5°C" },
+        soap: {
+          chief_complaint: "Follow-up visit; patient reports full improvement in daily activities.",
+          symptoms_present: ["Asymptomatic / stable"],
+          symptoms_denied: ["Shortness of breath", "Dizziness", "Chest pain"],
+          history: "Continuing maintenance therapy with good adherence.",
+          exam: "BP 122/78 mmHg, regular rhythm, clear lungs.",
+          diagnosis: p.problems[0].name + " — Stable & Well-Controlled",
+          differential: "None",
+          medications: "Continue current maintenance regimen unchanged.",
+          plan: "Maintain lifestyle modifications and schedule routine lab follow-up.",
+          investigations: "Routine follow-up lab panel next month.",
+          follow_up: "4 weeks."
+        },
+        transcript: [
+          { speaker: "Doctor", text: "Bagaimana kondisinya minggu ini setelah dosis obat disesuaikan?" },
+          { speaker: "Patient", text: "Sudah jauh lebih enak dok, aktivitas harian lancar, tidak ada sesak atau pusing." },
+          { speaker: "Doctor", text: "Tekanan darah hari ini bagus di 122/78. Kita lanjutkan obat rutin dan cek lab kontrol bulan depan ya." }
+        ]
+      };
+      p.visits.unshift(newVisit);
+      currentVisitIdx = 0;
+      closeSoapModal();
+      renderAll();
+      showToast("New AI SOAP consultation saved to Longitudinal EMR Timeline!");
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    initPatientSelect();
+    renderAll();
+  </script>
+</body>
+</html>
