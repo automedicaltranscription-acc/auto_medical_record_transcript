@@ -52,3 +52,13 @@ Source Code/just the soap report part.txt
 AA_rev_paper David.docx
 PPK Kardiologi.pdf
 vercel-recovery-codes-automedicaltranscription@gmail.com.txt
+
+# Ignore PDFs and Markdown files (keep README.md)
+*.pdf
+*.md
+!README.md
+
+# Datasets, partial downloads, and Office temp lock files
+MIMIC IV Dataset/
+*.crdownload
+~$*

@@ -1,0 +1,759 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "timestamp": "2026-12-17T20:04:42+07:00",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+      "resource": {
+        "resourceType": "Patient",
+        "meta": {
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "use": "official",
+            "system": "https://fhir.kemkes.go.id/id/nik",
+            "value": "0000000000000000"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "text": "Pasien Demo"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Patient",
+        "ifNoneExist": "identifier=https://fhir.kemkes.go.id/id/nik|0000000000000000"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "http://sys-ids.kemkes.go.id/encounter/10000004",
+            "value": "ENC-9F83A642A001"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "participant": [
+          {
+            "type": [
+              {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                    "code": "ATND",
+                    "display": "attender"
+                  }
+                ]
+              }
+            ],
+            "individual": {
+              "reference": "Practitioner/N10000001",
+              "display": "Dokter Demo"
+            }
+          }
+        ],
+        "period": {
+          "start": "2026-12-17T19:34:42+07:00",
+          "end": "2026-12-17T20:04:42+07:00"
+        },
+        "statusHistory": [
+          {
+            "status": "arrived",
+            "period": {
+              "start": "2026-12-17T19:34:42+07:00",
+              "end": "2026-12-17T19:34:42+07:00"
+            }
+          },
+          {
+            "status": "in-progress",
+            "period": {
+              "start": "2026-12-17T19:34:42+07:00",
+              "end": "2026-12-17T20:04:42+07:00"
+            }
+          },
+          {
+            "status": "finished",
+            "period": {
+              "start": "2026-12-17T20:04:42+07:00",
+              "end": "2026-12-17T20:04:42+07:00"
+            }
+          }
+        ],
+        "serviceProvider": {
+          "reference": "Organization/10000004"
+        },
+        "diagnosis": [
+          {
+            "condition": {
+              "reference": "urn:uuid:8f1960c2-059d-59b5-93cc-747f501e62c6",
+              "display": "I50.0 - Congestive heart failure"
+            },
+            "use": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                  "code": "DD",
+                  "display": "Discharge diagnosis"
+                }
+              ]
+            },
+            "rank": 1
+          },
+          {
+            "condition": {
+              "reference": "urn:uuid:6cd43eb9-f656-5b5a-a2b2-212a8eeff030",
+              "display": "I25.2 - Old myocardial infarction"
+            },
+            "use": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                  "code": "DD",
+                  "display": "Discharge diagnosis"
+                }
+              ]
+            },
+            "rank": 2
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Encounter"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:8f1960c2-059d-59b5-93cc-747f501e62c6",
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "encounter-diagnosis",
+                "display": "Encounter Diagnosis"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "I50.0",
+              "display": "Congestive heart failure"
+            }
+          ],
+          "text": "Congestive heart failure"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "recordedDate": "2026-12-17T20:04:42+07:00"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:6cd43eb9-f656-5b5a-a2b2-212a8eeff030",
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "encounter-diagnosis",
+                "display": "Encounter Diagnosis"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "I25.2",
+              "display": "Old myocardial infarction"
+            }
+          ],
+          "text": "Old myocardial infarction"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "recordedDate": "2026-12-17T20:04:42+07:00"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:0f2bb149-1ad2-56f3-bb5b-deec4aa1c6e4",
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "60845006",
+              "display": "Dyspnea on exertion"
+            }
+          ],
+          "text": "Dyspnea on exertion"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "recordedDate": "2026-12-17T20:04:42+07:00"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:726d8dfc-8cab-54bb-ac58-00d192289ee2",
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "62744007",
+              "display": "Orthopnea"
+            }
+          ],
+          "text": "Orthopnea"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "recordedDate": "2026-12-17T20:04:42+07:00"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Condition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:f344cb6e-ec81-5af5-ac53-70521f336d4d",
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "exam",
+                "display": "Exam"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "386661006",
+              "display": "Fever"
+            }
+          ],
+          "text": "Denies fever"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "effectiveDateTime": "2026-12-17T20:04:42+07:00",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "2667000",
+              "display": "Absent"
+            }
+          ],
+          "text": "Absent"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:b85eefce-0e71-508f-a186-8c651e1a6ad3",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "http://sys-ids.kemkes.go.id/observation/10000004",
+            "value": "OBS-9F83A642-1"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8480-6",
+              "display": "Systolic blood pressure"
+            }
+          ],
+          "text": "Systolic blood pressure"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "effectiveDateTime": "2026-12-17T20:04:42+07:00",
+        "valueQuantity": {
+          "value": 150,
+          "unit": "mmHg",
+          "system": "http://unitsofmeasure.org",
+          "code": "mm[Hg]"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:d5037cc3-33a4-59df-8edd-d85b18fb4517",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "http://sys-ids.kemkes.go.id/observation/10000004",
+            "value": "OBS-9F83A642-2"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8462-4",
+              "display": "Diastolic blood pressure"
+            }
+          ],
+          "text": "Diastolic blood pressure"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "effectiveDateTime": "2026-12-17T20:04:42+07:00",
+        "valueQuantity": {
+          "value": 95,
+          "unit": "mmHg",
+          "system": "http://unitsofmeasure.org",
+          "code": "mm[Hg]"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:1e706f0e-9e1c-5a0a-ae51-6869ee8f0340",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "http://sys-ids.kemkes.go.id/observation/10000004",
+            "value": "OBS-9F83A642-3"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8867-4",
+              "display": "Heart rate"
+            }
+          ],
+          "text": "Heart rate"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "effectiveDateTime": "2026-12-17T20:04:42+07:00",
+        "valueQuantity": {
+          "value": 102,
+          "unit": "beats/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:a2571709-aec1-5653-936f-fd71eba4960a",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "http://sys-ids.kemkes.go.id/observation/10000004",
+            "value": "OBS-9F83A642-4"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9279-1",
+              "display": "Respiratory rate"
+            }
+          ],
+          "text": "Respiratory rate"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "effectiveDateTime": "2026-12-17T20:04:42+07:00",
+        "valueQuantity": {
+          "value": 24,
+          "unit": "breaths/min",
+          "system": "http://unitsofmeasure.org",
+          "code": "/min"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:8f8a4ebb-3583-5f61-b0bc-7b0aaac06659",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "http://sys-ids.kemkes.go.id/observation/10000004",
+            "value": "OBS-9F83A642-5"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8310-5",
+              "display": "Body temperature"
+            }
+          ],
+          "text": "Body temperature"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "effectiveDateTime": "2026-12-17T20:04:42+07:00",
+        "valueQuantity": {
+          "value": 37.0,
+          "unit": "°C",
+          "system": "http://unitsofmeasure.org",
+          "code": "Cel"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:61357028-03dd-504f-bbe4-0029f8bebc89",
+      "resource": {
+        "resourceType": "Observation",
+        "identifier": [
+          {
+            "system": "http://sys-ids.kemkes.go.id/observation/10000004",
+            "value": "OBS-9F83A642-6"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "59408-5",
+              "display": "Oxygen saturation in Arterial blood by Pulse oximetry"
+            }
+          ],
+          "text": "Oxygen saturation in Arterial blood by Pulse oximetry"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "effectiveDateTime": "2026-12-17T20:04:42+07:00",
+        "valueQuantity": {
+          "value": 91,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Observation"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:8a550836-f17e-5323-80dd-2d66732d8bfe",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "identifier": [
+          {
+            "system": "http://sys-ids.kemkes.go.id/prescription/10000004",
+            "value": "RX-9F83A642-1"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "text": "Furosemide"
+        },
+        "subject": {
+          "reference": "urn:uuid:059312cd-44ab-580a-b38d-f539337625a3",
+          "display": "Pasien Demo"
+        },
+        "encounter": {
+          "reference": "urn:uuid:a496d741-c505-5be7-82ad-f9dddd8e09e4"
+        },
+        "authoredOn": "2026-12-17T20:04:42+07:00",
+        "requester": {
+          "reference": "Practitioner/N10000001",
+          "display": "Dokter Demo"
+        },
+        "dosageInstruction": [
+          {
+            "text": "40 mg, once daily, 30 days"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "MedicationRequest"
+      }
+    }
+  ]
+}

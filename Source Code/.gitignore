@@ -1,2 +1,4 @@
 /.env
 *.csv
+!icd10_cardiovascular.csv
+!snomed_cardiology.csv

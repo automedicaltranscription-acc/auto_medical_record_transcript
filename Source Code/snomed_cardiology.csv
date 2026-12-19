@@ -1,0 +1,99 @@
+snomed_code,preferred_term,category,synonyms,id_aliases,audited
+29857009,Chest pain,cardio_symptom,pain in chest|thoracic pain,nyeri dada|sakit dada,true
+71884009,Precordial pain,cardio_symptom,left-sided chest pain|precordial chest pain,nyeri prekordial|nyeri dada kiri|nyeri dada sebelah kiri,true
+102589003,Atypical chest pain,cardio_symptom,non-cardiac chest pain|non-specific chest pain,nyeri dada atipikal|nyeri dada tidak khas,true
+3368006,Dull chest pain,cardio_symptom,dull pain in chest|chest aching,nyeri dada tumpul,true
+23924001,Tight chest,cardio_symptom,chest tightness|chest pressure|crushing chest pain|heaviness in chest,dada tertekan|dada terasa berat|dada tertindih|dada terasa tertekan,true
+267036007,Dyspnea,cardio_symptom,shortness of breath|breathlessness|dyspnoea,sesak napas|sesak nafas|sulit bernapas|susah bernapas,true
+60845006,Dyspnea on exertion,cardio_symptom,exertional dyspnea|shortness of breath on exertion,sesak saat aktivitas|sesak napas saat aktivitas,true
+62744007,Orthopnea,cardio_symptom,breathlessness when lying flat|shortness of breath lying down|dyspnea when supine,ortopnea|sesak saat berbaring|sesak napas saat berbaring|sesak saat tidur,true
+55442000,Paroxysmal nocturnal dyspnea,cardio_symptom,PND|waking up breathless at night,sesak napas malam hari|sesak malam hari,true
+161941007,Dyspnea at rest,cardio_symptom,shortness of breath at rest|resting dyspnea,sesak saat istirahat|sesak napas saat istirahat,true
+80313002,Palpitations,cardio_symptom,racing heart|heart pounding|skipped beats,berdebar|jantung berdebar|jantung berdebar-debar|deg-degan,true
+271594007,Syncope,cardio_symptom,fainting|passing out|loss of consciousness,pingsan|sinkop,true
+386705008,Lightheadedness,cardio_symptom,presyncope|feeling faint|wooziness,pusing melayang|pusing kleyengan|berkunang-kunang,true
+404640003,Dizziness,general_symptom,vertigo-like dizziness|giddiness,pusing|kepala pusing,true
+84229001,Fatigue,general_symptom,tiredness|exhaustion|exercise intolerance,kelelahan|mudah lelah|cepat lelah|lemas,true
+52613005,Excessive sweating,cardio_symptom,diaphoresis|cold sweat|profuse sweating,keringat dingin|diaforesis|berkeringat dingin,true
+267038008,Edema,cardio_symptom,oedema|fluid retention,edema|bengkak,true
+102572006,Edema of lower extremity,cardio_symptom,leg swelling|ankle swelling|bilateral leg edema|lower limb edema,kaki bengkak|bengkak kaki|bengkak di pergelangan kaki|bengkak tungkai|edema tungkai,true
+271809000,Peripheral edema,cardio_symptom,pitting edema|pretibial edema,edema perifer|pitting edema|edema pretibial,true
+3415004,Cyanosis,cardio_symptom,bluish discoloration|blue lips,sianosis|kebiruan,true
+66857006,Hemoptysis,cardio_symptom,coughing up blood|blood-tinged sputum,batuk darah|hemoptisis,true
+422587007,Nausea,general_symptom,feeling sick|queasiness,mual,true
+422400008,Vomiting,general_symptom,emesis|throwing up,muntah,true
+49727002,Cough,general_symptom,coughing,batuk,true
+28743005,Productive cough,general_symptom,cough with sputum|frothy sputum|wet cough,batuk berdahak|dahak berbusa,true
+11833005,Dry cough,general_symptom,non-productive cough,batuk kering,true
+386661006,Fever,general_symptom,pyrexia|high temperature,demam|panas,true
+25064002,Headache,general_symptom,cephalalgia|head pain,sakit kepala|nyeri kepala,true
+43724002,Chill,general_symptom,chills|rigors|shivering,menggigil,true
+13791008,Asthenia,general_symptom,weakness|generalized weakness,lemas badan|kelemahan,true
+367391008,Malaise,general_symptom,feeling unwell|general discomfort,tidak enak badan|masuk angin|malaise,true
+79890006,Loss of appetite,general_symptom,anorexia|poor appetite,tidak nafsu makan|nafsu makan menurun,true
+21522001,Abdominal pain,general_symptom,stomach pain|epigastric pain,nyeri perut|sakit perut|nyeri ulu hati|nyeri epigastrium,true
+162397003,Pain in throat,general_symptom,sore throat|throat pain,sakit tenggorokan|nyeri tenggorokan,true
+68962001,Muscle pain,general_symptom,myalgia|muscle ache,nyeri otot|pegal-pegal,true
+57676002,Pain of joint,general_symptom,arthralgia|Joint pain,nyeri sendi,true
+161891005,Backache,general_symptom,back pain,sakit punggung|nyeri punggung,true
+62315008,Diarrhea,general_symptom,loose stools|diarrhoea,diare|mencret,true
+14760008,Constipation,general_symptom,difficulty passing stool,sembelit|konstipasi|susah buang air besar,true
+193462001,Insomnia,general_symptom,trouble sleeping|sleeplessness,susah tidur|insomnia,true
+48694002,Anxiety,general_symptom,anxiousness|panic|nervousness,cemas|gelisah|khawatir,true
+73595000,Stress,general_symptom,psychological stress|emotional stress,stres|tekanan pikiran,true
+56018004,Wheezing,exam_finding,wheeze|expiratory wheeze,mengi|napas berbunyi ngik,true
+64531003,Nasal discharge,general_symptom,runny nose|rhinorrhea,pilek|hidung meler,true
+76067001,Sneezing,general_symptom,sneeze,bersin|bersin-bersin,true
+230145002,Difficulty breathing,cardio_symptom,labored breathing|respiratory distress,sulit bernapas|napas berat,true
+44077006,Numbness,general_symptom,paresthesia|tingling,kebas|kesemutan|baal,true
+26544005,Muscle weakness,general_symptom,limb weakness|motor weakness,lemah otot|kelemahan anggota gerak,true
+419284004,Altered mental status,exam_finding,confusion|disorientation,penurunan kesadaran|linglung|bingung,true
+91175000,Seizure,general_symptom,convulsion|fit,kejang,true
+65124004,Swelling,general_symptom,localized swelling,pembengkakan|bengkak,true
+3424008,Tachycardia,exam_finding,fast heart rate|rapid pulse,takikardia|nadi cepat|detak jantung cepat,true
+48867003,Bradycardia,exam_finding,slow heart rate|slow pulse,bradikardia|nadi lambat|detak jantung lambat,true
+88610006,Heart murmur,exam_finding,cardiac murmur|systolic murmur|diastolic murmur,murmur|bising jantung|bising jantung sistolik|bising jantung diastolik,true
+48409008,Respiratory crackles,exam_finding,rales|pulmonary rales|basal crackles|wet crackles,ronki|ronkhi|ronki basah|ronki basah halus|suara napas basah,true
+271823003,Tachypnea,exam_finding,rapid breathing|fast respiratory rate,takipnea|napas cepat,true
+45007003,Low blood pressure,exam_finding,hypotension,hipotensi|tekanan darah rendah,true
+24184005,Blood pressure above reference range,exam_finding,elevated blood pressure|high blood pressure reading|Finding of increased blood pressure,tekanan darah meningkat|tensi tinggi,true
+8186001,Cardiomegaly,exam_finding,enlarged heart|cardiac enlargement,kardiomegali|jantung membesar|batas jantung melebar,true
+38341003,Hypertensive disorder,cardio_disorder,hypertension|high blood pressure,hipertensi|darah tinggi|tekanan darah tinggi,true
+59621000,Essential hypertension,cardio_disorder,primary hypertension,hipertensi esensial|hipertensi primer,true
+84114007,Heart failure,cardio_disorder,cardiac failure,gagal jantung,true
+42343007,Congestive heart failure,cardio_disorder,CHF|congestive cardiac failure,gagal jantung kongestif,true
+22298006,Myocardial infarction,cardio_disorder,heart attack|MI,infark miokard|serangan jantung,true
+57054005,Acute myocardial infarction,cardio_disorder,AMI|STEMI|NSTEMI,infark miokard akut|serangan jantung akut,true
+1755008,Old myocardial infarction,cardio_disorder,prior MI|history of myocardial infarction|past MI,riwayat serangan jantung|infark miokard lama,true
+194828000,Angina pectoris,cardio_disorder,angina pectoris|Angina,angina|angina pektoris|angin duduk,true
+4557003,Preinfarction syndrome,cardio_disorder,unstable angina|unstable angina pectoris,angina pektoris tidak stabil,true
+394659003,Acute coronary syndrome,cardio_disorder,ACS,sindrom koroner akut,true
+53741008,Coronary arteriosclerosis,cardio_disorder,coronary artery disease|CAD|atherosclerosis of coronary artery,penyakit jantung koroner|aterosklerosis koroner,true
+414545008,Ischemic heart disease,cardio_disorder,ischaemic heart disease|myocardial ischemia,penyakit jantung iskemik,true
+49436004,Atrial fibrillation,cardio_disorder,AF|AFib,fibrilasi atrium,true
+5370000,Atrial flutter,cardio_disorder,AFL,flutter atrium,true
+698247007,Cardiac arrhythmia,cardio_disorder,arrhythmia|dysrhythmia|irregular heartbeat,aritmia|aritmia jantung|disritmia|irama jantung tidak teratur,true
+3238004,Pericarditis,cardio_disorder,acute pericarditis,perikarditis|perikarditis akut,true
+50920009,Myocarditis,cardio_disorder,acute myocarditis,miokarditis|miokarditis akut,true
+85898001,Cardiomyopathy,cardio_disorder,heart muscle disease,kardiomiopati,true
+56265001,Heart disease,cardio_disorder,cardiac disorder|cardiovascular disease,penyakit jantung,true
+368009,Heart valve disorder,cardio_disorder,valvular heart disease,penyakit katup jantung,true
+19242006,Pulmonary edema,cardio_disorder,pulmonary congestion|fluid in lungs,edema paru|edema paru akut,true
+59282003,Pulmonary embolism,cardio_disorder,PE|blood clot in lung,emboli paru,true
+128053003,Deep venous thrombosis,cardio_disorder,DVT|deep vein thrombosis,trombosis vena dalam,true
+230690007,Cerebrovascular accident,cardio_disorder,stroke|CVA,stroke|serangan otak,true
+73211009,Diabetes mellitus,risk_factor,diabetes|DM,diabetes|kencing manis|penyakit gula,true
+44054006,Type 2 diabetes mellitus,risk_factor,type 2 diabetes|T2DM|Diabetes mellitus type 2,diabetes melitus tipe 2|diabetes tipe 2,true
+55822004,Hyperlipidemia,risk_factor,dyslipidemia|high lipids,hiperlipidemia|dislipidemia|lemak darah tinggi,true
+13644009,Hypercholesterolemia,risk_factor,high cholesterol|elevated cholesterol,hiperkolesterolemia|kolesterol tinggi,true
+77176002,Smoker,risk_factor,tobacco smoking|current smoker|heavy smoker,perokok|merokok,true
+8517006,Ex-smoker,risk_factor,former smoker|past smoker,mantan perokok|bekas perokok|riwayat merokok,true
+266919005,Never smoked tobacco,risk_factor,non-smoker|never smoker,tidak merokok|bukan perokok,true
+414916001,Obesity,risk_factor,obese,obesitas|kegemukan,true
+709044004,Chronic kidney disease,risk_factor,CKD|chronic renal disease,penyakit ginjal kronis|gagal ginjal kronis,true
+195967001,Asthma,risk_factor,bronchial asthma,asma,true
+13645005,Chronic obstructive pulmonary disease,risk_factor,COPD|chronic obstructive pulmonary disease|Chronic obstructive lung disease,PPOK|penyakit paru obstruktif kronik,true
+233604007,Pneumonia,cardio_disorder,lung infection,pneumonia|radang paru,true
+35489007,Depressive disorder,risk_factor,depression,depresi,true
+2667000,Absent,qualifier,absent|denied|negative,tidak ada|negatif|menyangkal,true
+52101004,Present,qualifier,present|positive|confirmed,ada|positif,true

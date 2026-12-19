@@ -174,7 +174,7 @@ class CSVRequest(BaseModel):
 # ─────────────────────────────────────────────
 @app.get("/login")
 async def login_page():
-    with open(Path(__file__).parent / "static" / "login.html", "r") as f:
+    with open(Path(__file__).parent / "static" / "login.html", "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
 
 
@@ -237,7 +237,7 @@ async def root(request: Request):
     When ENABLE_LOGIN is False, serves the app directly.
     """
     if not ENABLE_LOGIN:
-        with open(Path(__file__).parent / "static" / "index.html", "r") as f:
+        with open(Path(__file__).parent / "static" / "index.html", "r", encoding="utf-8") as f:
             return HTMLResponse(content=f.read())
     token = request.cookies.get(COOKIE_NAME)
     if token and _verify_token(token):
@@ -247,7 +247,7 @@ async def root(request: Request):
 
 @app.get("/app")
 async def main_app(_user: dict = Depends(get_current_user)):
-    with open(Path(__file__).parent / "static" / "index.html", "r") as f:
+    with open(Path(__file__).parent / "static" / "index.html", "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
 
 
@@ -255,7 +255,7 @@ async def main_app(_user: dict = Depends(get_current_user)):
 async def analyze_text(request: AnalyzeRequest, _user: dict = Depends(get_current_user)):
     """
     Takes the raw transcript text from the frontend, sends it to Gemini for
-    Diarization and SOAP extraction, and returns the structured JSON.
+    Diarization and SOAP extraction, verifies SNOMED-CT findings, and returns JSON.
     """
     doctor_notes = (request.doctor_notes or "").strip()
     if not request.text.strip() and not doctor_notes:
@@ -265,6 +265,14 @@ async def analyze_text(request: AnalyzeRequest, _user: dict = Depends(get_curren
 
     if result is None:
         return JSONResponse(status_code=500, content={"error": "Failed to extract SOAP report."})
+
+    try:
+        subj = result.get("subjective")
+        if isinstance(subj, dict):
+            raw_snomed = subj.get("clinical_findings_snomed") or []
+            subj["clinical_findings_snomed"] = verify_findings(raw_snomed)
+    except Exception as _se:
+        print(f"[SNOMED] Verification skipped due to error: {_se}")
 
     return result
 
@@ -294,33 +302,64 @@ async def download_csv(request: CSVRequest, _user: dict = Depends(get_current_us
 
 
 # ─────────────────────────────────────────────
-#  ICD-10 Mapping (Jev System One)
+#  ICD-10 Mapping, SNOMED-CT Verification & HL7 FHIR R4 Export
 # ─────────────────────────────────────────────
 try:
-    from jev_icd10_mapper import map_soap_to_icd10
-except ImportError as _je:
-    print(f"[Config] jev_icd10_mapper unavailable ({_je}) — using fallback stub.")
-    def map_soap_to_icd10(soap_data, force_mock=False):
+    from icd10_mapper import map_soap_to_icd10, search_icd10, is_valid_icd10
+except ImportError as _ie:
+    print(f"[Config] icd10_mapper unavailable ({_ie}) — using fallback stub.")
+    def map_soap_to_icd10(soap_data, backend=None, force_mock=False):
         return {
-            "code": "R07",
-            "description": "Precordial / chest pain unspecified",
+            "code": "R07.4",
+            "description": "Chest pain, unspecified",
             "confidence": 0.50,
             "status": "FLAG_FOR_REVIEW",
             "mode": "FALLBACK",
-            "top_probabilities": {"R07": 0.50}
+            "top_probabilities": {"R07.4": 0.50},
+            "secondary_codes": [],
+            "clinical_rationale": None,
+            "verified_in_dictionary": False,
         }
+    def search_icd10(query, limit=20):
+        return []
+    def is_valid_icd10(code):
+        return False
+
+try:
+    from terminology_verifier import verify_findings, search_snomed, reverify_for_export
+except ImportError as _te:
+    print(f"[Config] terminology_verifier unavailable ({_te}) — using passthrough stub.")
+    def verify_findings(findings):
+        return findings or []
+    def search_snomed(query, limit=10, remote=True):
+        return []
+    def reverify_for_export(findings):
+        return findings or []
+
+from fhir_builder import build_and_validate
 
 
 class ICD10Request(BaseModel):
     soap_data: dict
 
 
+class VerifySnomedRequest(BaseModel):
+    findings: list[dict] = []
+
+
+class BuildFhirRequest(BaseModel):
+    soap_data: dict
+    icd10: dict | None = None
+    snomed_findings: list | None = None
+    patient: dict | None = None
+
+
 @app.post("/api/map-icd10")
 async def api_map_icd10(request: ICD10Request, _user: dict = Depends(get_current_user)):
     """
     Takes the structured SOAP JSON, evaluates diagnostic criteria against
-    the PERKI ICD-10 cardiovascular table using Jev System One model,
-    and returns the predicted code, confidence, and review status.
+    the PERKI ICD-10 cardiovascular table using the configured backend
+    (Gemini grounded or Jev System One), and returns verified ICD-10 coding.
     """
     if not request.soap_data:
         return JSONResponse(status_code=400, content={"error": "Empty SOAP data provided."})
@@ -330,6 +369,68 @@ async def api_map_icd10(request: ICD10Request, _user: dict = Depends(get_current
         return JSONResponse(content=result)
     except Exception as e:
         return JSONResponse(status_code=500, content={"error": f"ICD-10 mapping failed: {str(e)}"})
+
+
+@app.get("/api/icd10/search")
+async def api_search_icd10(
+    q: str = "",
+    limit: int = 20,
+    _user: dict = Depends(get_current_user),
+):
+    """Search the PERKI cardiovascular ICD-10 dictionary + curated symptom codes."""
+    results = search_icd10(q, limit=min(max(1, limit), 50))
+    return JSONResponse(content={"query": q, "results": results})
+
+
+@app.post("/api/verify-snomed")
+async def api_verify_snomed(
+    request: VerifySnomedRequest,
+    _user: dict = Depends(get_current_user),
+):
+    """Verify a list of SNOMED-CT findings against local CSV + tx.fhir.org/r4."""
+    verified = verify_findings(request.findings)
+    return JSONResponse(content={"findings": verified})
+
+
+@app.get("/api/snomed/search")
+async def api_search_snomed(
+    q: str = "",
+    remote: bool = True,
+    limit: int = 10,
+    _user: dict = Depends(get_current_user),
+):
+    """Search SNOMED-CT terms in local CSV and optionally tx.fhir.org/r4."""
+    results = search_snomed(q, limit=min(max(1, limit), 25), remote=remote)
+    return JSONResponse(content={"query": q, "results": results})
+
+
+@app.post("/api/build-fhir")
+async def api_build_fhir(
+    request: BuildFhirRequest,
+    _user: dict = Depends(get_current_user),
+):
+    """
+    Deterministically build & validate a SATUSEHAT-aligned HL7 FHIR R4 Bundle
+    and lightweight claim_readiness JSON.
+    """
+    if not request.soap_data:
+        return JSONResponse(status_code=400, content={"error": "Empty SOAP data provided."})
+
+    try:
+        raw_findings = request.snomed_findings
+        if raw_findings is None:
+            subj = request.soap_data.get("subjective") or {}
+            raw_findings = subj.get("clinical_findings_snomed") if isinstance(subj, dict) else []
+        verified_findings = reverify_for_export(raw_findings or [])
+        result = build_and_validate(
+            soap_data=request.soap_data,
+            icd10=request.icd10,
+            snomed_findings=verified_findings,
+            patient=request.patient,
+        )
+        return JSONResponse(content=result)
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"error": f"FHIR build failed: {str(e)}"})
 
 
 # ─────────────────────────────────────────────

@@ -1,0 +1,206 @@
+[
+  {
+    "case_id": "CAR0001",
+    "extracted_diagnosis": [],
+    "icd10": {
+      "code": "R07.2",
+      "description": "Precordial pain",
+      "confidence": 0.5,
+      "status": "FLAG_FOR_REVIEW",
+      "mode": "GEMINI_GROUNDED",
+      "detected_language": "id",
+      "clinical_concepts": [
+        "chest pain precordial pain throat and chest pain",
+        "dyspnea shortness of breath difficulty breathing",
+        "palpitations racing heart tachycardia",
+        "dizziness lightheadedness"
+      ],
+      "top_probabilities": {
+        "R07.2": 0.5,
+        "R06.0": 0.5,
+        "R00.2": 0.5,
+        "R07.4": 0.4
+      },
+      "secondary_codes": [
+        {
+          "code": "R06.0",
+          "description": "Dyspnoea",
+          "confidence": 0.5,
+          "rationale": "Dyspnea is documented as a presenting symptom.",
+          "verified_in_dictionary": true
+        },
+        {
+          "code": "R00.2",
+          "description": "Palpitations",
+          "confidence": 0.5,
+          "rationale": "Palpitations are documented as a presenting symptom.",
+          "verified_in_dictionary": true
+        }
+      ],
+      "clinical_rationale": "The patient presents with acute chest pain, dyspnea, and palpitations. As no definitive diagnosis was reached in the assessment, symptom-based codes are used to describe the clinical presentation.",
+      "verified_in_dictionary": true,
+      "rejected_codes": [],
+      "candidate_count": 62,
+      "backend": "gemini",
+      "model": "gemini-3.1-flash-lite"
+    }
+  },
+  {
+    "case_id": "CAR0002",
+    "extracted_diagnosis": [],
+    "icd10": {
+      "code": "R07.2",
+      "description": "Precordial pain",
+      "confidence": 0.55,
+      "status": "FLAG_FOR_REVIEW",
+      "mode": "GEMINI_GROUNDED",
+      "detected_language": "id",
+      "clinical_concepts": [
+        "essential primary hypertension high blood pressure",
+        "chest pain precordial pain throat and chest pain",
+        "dyspnea shortness of breath difficulty breathing",
+        "palpitations racing heart tachycardia"
+      ],
+      "top_probabilities": {
+        "I10": 0.95,
+        "R06.0": 0.85,
+        "R00.2": 0.85,
+        "R07.2": 0.55,
+        "R07.4": 0.45
+      },
+      "secondary_codes": [
+        {
+          "code": "I10",
+          "description": "Essential (primary) hypertension",
+          "confidence": 0.95,
+          "rationale": "The patient has a documented medical history of hypertension and is currently taking Lisinopril.",
+          "verified_in_dictionary": true
+        },
+        {
+          "code": "R06.0",
+          "description": "Dyspnoea",
+          "confidence": 0.85,
+          "rationale": "Dyspnea is explicitly documented as a symptom in the subjective assessment.",
+          "verified_in_dictionary": true
+        },
+        {
+          "code": "R00.2",
+          "description": "Palpitations",
+          "confidence": 0.85,
+          "rationale": "Palpitations (subjective feeling of tachycardia) are documented in the subjective assessment.",
+          "verified_in_dictionary": true
+        }
+      ],
+      "clinical_rationale": "The patient presents with acute chest pain and associated symptoms, but the assessment lists ACS only as a differential diagnosis without confirmation. Therefore, a symptom-based code is used for the primary diagnosis, with hypertension and reported symptoms as secondary codes.",
+      "verified_in_dictionary": true,
+      "rejected_codes": [],
+      "candidate_count": 56,
+      "backend": "gemini",
+      "model": "gemini-3.1-flash-lite"
+    }
+  },
+  {
+    "case_id": "CAR0003",
+    "extracted_diagnosis": [
+      "Congestive Heart Failure (gagal jantung)"
+    ],
+    "icd10": {
+      "code": "I50.0",
+      "description": "Congestive heart failure",
+      "confidence": 0.95,
+      "status": "AUTO_ACCEPT",
+      "mode": "GEMINI_GROUNDED",
+      "detected_language": "id",
+      "clinical_concepts": [
+        "heart failure congestive heart failure",
+        "st-elevation myocardial infarction transmural infarction",
+        "angina pectoris ischemic heart disease"
+      ],
+      "top_probabilities": {
+        "I50.0": 0.95,
+        "I25.2": 0.9,
+        "I10": 0.85,
+        "I50.9": 0.4
+      },
+      "secondary_codes": [
+        {
+          "code": "I25.2",
+          "description": "Old myocardial infarction",
+          "confidence": 0.9,
+          "rationale": "The patient has a documented history of myocardial infarction 4 years ago.",
+          "verified_in_dictionary": true
+        },
+        {
+          "code": "I10",
+          "description": "Essential (primary) hypertension",
+          "confidence": 0.85,
+          "rationale": "The patient has a documented history of hypertension.",
+          "verified_in_dictionary": true
+        }
+      ],
+      "clinical_rationale": "The diagnosis of congestive heart failure is supported by the patient's clinical presentation of dyspnea, orthopnea, and edema, alongside a history of prior myocardial infarction and hypertension.",
+      "verified_in_dictionary": true,
+      "rejected_codes": [],
+      "candidate_count": 87,
+      "backend": "gemini",
+      "model": "gemini-3.1-flash-lite"
+    }
+  },
+  {
+    "case_id": "CAR0004",
+    "extracted_diagnosis": [],
+    "icd10": {
+      "code": "R07.2",
+      "description": "Precordial pain",
+      "confidence": 0.55,
+      "status": "FLAG_FOR_REVIEW",
+      "mode": "GEMINI_GROUNDED",
+      "detected_language": "id",
+      "clinical_concepts": [
+        "chest pain precordial pain throat and chest pain",
+        "dyspnea shortness of breath difficulty breathing",
+        "dizziness lightheadedness",
+        "nausea"
+      ],
+      "top_probabilities": {
+        "R07.2": 0.55,
+        "I30": 0.45,
+        "R07.4": 0.3
+      },
+      "secondary_codes": [],
+      "clinical_rationale": "The patient reports sharp chest pain with positional characteristics suggestive of pericarditis, but as the assessment lists it only as a differential diagnosis, a symptom-based code is most appropriate.",
+      "verified_in_dictionary": true,
+      "rejected_codes": [],
+      "candidate_count": 60,
+      "backend": "gemini",
+      "model": "gemini-3.1-flash-lite"
+    }
+  },
+  {
+    "case_id": "CAR0005",
+    "extracted_diagnosis": [],
+    "icd10": {
+      "code": "R07.4",
+      "description": "Chest pain, unspecified",
+      "confidence": 0.55,
+      "status": "FLAG_FOR_REVIEW",
+      "mode": "GEMINI_GROUNDED",
+      "detected_language": "id",
+      "clinical_concepts": [
+        "angina pectoris ischemic heart disease"
+      ],
+      "top_probabilities": {
+        "R07.4": 0.55,
+        "R07.2": 0.45,
+        "I20.9": 0.35
+      },
+      "secondary_codes": [],
+      "clinical_rationale": "The patient presents with non-exertional, episodic chest pain. As no definitive diagnosis has been established and cardiac pathology is only being considered as a differential to be ruled out, a symptom-based code is most appropriate.",
+      "verified_in_dictionary": true,
+      "rejected_codes": [],
+      "candidate_count": 71,
+      "backend": "gemini",
+      "model": "gemini-3.1-flash-lite"
+    }
+  }
+]

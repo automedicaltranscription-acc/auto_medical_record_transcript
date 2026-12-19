@@ -1,0 +1,125 @@
+[
+  {
+    "code": "R07.4",
+    "description": "Chest pain, unspecified",
+    "confidence": 0.5,
+    "status": "FLAG_FOR_REVIEW",
+    "mode": "GEMINI_GROUNDED",
+    "detected_language": "en",
+    "clinical_concepts": [],
+    "top_probabilities": {
+      "R07.4": 0.5,
+      "R07.2": 0.4
+    },
+    "secondary_codes": [],
+    "clinical_rationale": "The patient reports sharp chest pain exacerbated by lying flat, which is a non-specific symptom. As no formal diagnosis was provided in the assessment, the most appropriate code is for unspecified chest pain.",
+    "verified_in_dictionary": true,
+    "rejected_codes": [],
+    "candidate_count": 81,
+    "backend": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "case_id": "CAR0001"
+  },
+  {
+    "code": "R07.4",
+    "description": "Chest pain, unspecified",
+    "confidence": 0.5,
+    "status": "FLAG_FOR_REVIEW",
+    "mode": "GEMINI_GROUNDED",
+    "detected_language": "en",
+    "clinical_concepts": [],
+    "top_probabilities": {
+      "R07.4": 0.5,
+      "R06.0": 0.4
+    },
+    "secondary_codes": [],
+    "clinical_rationale": "The patient reports acute chest pain and dyspnea, but the assessment is missing, necessitating the use of a symptom-based code.",
+    "verified_in_dictionary": true,
+    "rejected_codes": [],
+    "candidate_count": 63,
+    "backend": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "case_id": "CAR0002"
+  },
+  {
+    "code": "I50.0",
+    "description": "Congestive heart failure",
+    "confidence": 0.95,
+    "status": "AUTO_ACCEPT",
+    "mode": "GEMINI_GROUNDED",
+    "detected_language": "en",
+    "clinical_concepts": [],
+    "top_probabilities": {
+      "I50.0": 0.95,
+      "I25.2": 0.85,
+      "I25.5": 0.75,
+      "I50.9": 0.4
+    },
+    "secondary_codes": [
+      {
+        "code": "I25.2",
+        "description": "Old myocardial infarction",
+        "confidence": 0.85,
+        "rationale": "The patient has a documented past history of myocardial infarction.",
+        "verified_in_dictionary": true
+      },
+      {
+        "code": "I25.5",
+        "description": "Ischaemic cardiomyopathy",
+        "confidence": 0.75,
+        "rationale": "The assessment mentions post-infarction cardiomyopathy, which is classified as ischemic cardiomyopathy.",
+        "verified_in_dictionary": true
+      }
+    ],
+    "clinical_rationale": "The patient presents with classic symptoms of congestive heart failure, including orthopnea, frothy sputum, and peripheral edema, supported by a history of prior myocardial infarction.",
+    "verified_in_dictionary": true,
+    "rejected_codes": [],
+    "candidate_count": 72,
+    "backend": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "case_id": "CAR0003"
+  },
+  {
+    "code": "R07.2",
+    "description": "Precordial pain",
+    "confidence": 0.5,
+    "status": "FLAG_FOR_REVIEW",
+    "mode": "GEMINI_GROUNDED",
+    "detected_language": "en",
+    "clinical_concepts": [],
+    "top_probabilities": {
+      "R07.2": 0.5,
+      "I30": 0.4,
+      "R07.4": 0.3
+    },
+    "secondary_codes": [],
+    "clinical_rationale": "The patient presents with symptoms highly suggestive of pericarditis (positional chest pain relieved by leaning forward), but since the diagnosis is currently listed as 'rule-out', a symptom-based code is used for coding accuracy.",
+    "verified_in_dictionary": true,
+    "rejected_codes": [],
+    "candidate_count": 64,
+    "backend": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "case_id": "CAR0004"
+  },
+  {
+    "code": "R07.3",
+    "description": "Other chest pain",
+    "confidence": 0.59,
+    "status": "FLAG_FOR_REVIEW",
+    "mode": "GEMINI_GROUNDED",
+    "detected_language": "en",
+    "clinical_concepts": [],
+    "top_probabilities": {
+      "R07.4": 0.6,
+      "R07.3": 0.59
+    },
+    "secondary_codes": [],
+    "clinical_rationale": "The patient presents with non-exertional chest pain attributed to stress, with no evidence of cardiac disease, supporting a diagnosis of atypical chest pain.",
+    "verified_in_dictionary": true,
+    "rejected_codes": [],
+    "candidate_count": 82,
+    "backend": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "case_id": "CAR0005"
+  }
+]

@@ -52,11 +52,17 @@ const transcriptBox = document.getElementById('transcript-box');
 const loadingOverlay = document.getElementById('loading-overlay');
 const reportContent = document.getElementById('report-content');
 const btnDownload = document.getElementById('btn-download');
+const btnExportFhir = document.getElementById('btn-export-fhir');
 const btnEdit = document.getElementById('btn-edit');
 const reportActions = document.getElementById('report-actions');
 const btnMapIcd10 = document.getElementById('btn-map-icd10');
 const icd10Loading = document.getElementById('icd10-loading');
 const icd10Content = document.getElementById('icd10-content');
+const fhirModal = document.getElementById('fhir-modal');
+const fhirModalClose = document.getElementById('fhir-modal-close');
+const fhirModalBody = document.getElementById('fhir-modal-body');
+const btnFhirCopy = document.getElementById('btn-fhir-copy');
+const btnFhirDownload = document.getElementById('btn-fhir-download');
 const diarizedView = document.getElementById('diarized-view');
 const btnToggleRaw = document.getElementById('btn-toggle-raw');
 const doctorNotesInput = document.getElementById('doctor-notes-input');
@@ -99,6 +105,11 @@ function toggleTheme() {
 
 let finalTranscript = '';
 let currentSoapData = null;
+let currentIcd10 = null;
+let icd10SearchOpen = false;
+let icd10SearchQuery = '';
+let icd10SearchResults = [];
+let lastFhirBundle = null;
 let isRecording = false;
 let isEditMode = false;
 let soapDirty = false;   // true once the doctor edited a field or promoted a differential
@@ -173,6 +184,10 @@ btnStart.addEventListener('click', () => {
     stopDictation();
     recognition.lang = langSelect.value;
     // Reset ICD-10 panel for new recording
+    currentIcd10 = null;
+    icd10SearchOpen = false;
+    icd10SearchQuery = '';
+    icd10SearchResults = [];
     if (btnMapIcd10) {
         btnMapIcd10.disabled = true;
         btnMapIcd10.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Map to ICD-10';
@@ -479,7 +494,12 @@ async function analyzeText(text) {
         
         const data = await response.json();
         currentSoapData = data;
+        currentIcd10 = null;
+        icd10SearchOpen = false;
+        icd10SearchQuery = '';
+        icd10SearchResults = [];
         soapDirty = false;
+        closeSnomedPopover();
         renderSoapReport(data);
         if (Array.isArray(data.diarized_segments) && data.diarized_segments.length > 0) {
             renderDiarizedTranscript(data.diarized_segments);
@@ -490,9 +510,10 @@ async function analyzeText(text) {
         // Enable ICD-10 mapping button
         if (btnMapIcd10) {
             btnMapIcd10.disabled = false;
-            btnMapIcd10.title = "Click to map SOAP report to ICD-10 using Jev System One";
+            btnMapIcd10.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Map to ICD-10';
+            btnMapIcd10.title = "Click to map SOAP report to grounded ICD-10 codes";
         }
-        if (icd10Content && !icd10Content.querySelector('.icd10-result-card')) {
+        if (icd10Content) {
             icd10Content.innerHTML = '<p class="placeholder icd10-placeholder" style="color: var(--primary);"><i class="fa-solid fa-wand-magic-sparkles"></i> SOAP report ready! Click "Map to ICD-10" above to predict diagnostic code.</p>';
         }
     } catch (error) {
@@ -640,27 +661,38 @@ function makeRow(label, value, path, extra = '') {
     `;
 }
 
-/** SatuSehat clinical findings (SNOMED-CT) as read-only chips. Codes are candidates for clinician review. */
+/** SatuSehat clinical findings (SNOMED-CT) as clickable editable chips. */
 function makeSnomedRow(findings) {
-    const items = Array.isArray(findings) ? findings.filter(f => f && (f.term || f.local_term)) : [];
-    let inner;
-    if (items.length === 0) {
-        inner = '<span class="empty-field-text" style="color: var(--text-muted); font-style: italic;">No structured findings extracted</span>';
-    } else {
-        inner = '<div class="chip-list">' + items.map(f => {
-            const absent = String(f.status || '').toLowerCase() === 'absent';
-            const label = f.local_term && f.term && f.local_term !== f.term
-                ? `${f.local_term} / ${f.term}` : (f.term || f.local_term);
-            const code = f.snomed_code ? `<span class="chip-code">[${escapeHtml(String(f.snomed_code))}]</span>` : '';
-            const title = `${absent ? 'Absent (denied)' : 'Present'}${f.snomed_code ? '' : ' - no SNOMED code assigned'}`;
-            return `<span class="chip ${absent ? 'chip-snomed-absent' : 'chip-snomed-present'}" title="${escapeHtml(title)}">${escapeHtml(label)} ${code}</span>`;
-        }).join('') + '</div>' +
-        '<div class="soap-note-inline">AI-suggested SNOMED-CT codes. Verify before sending to SatuSehat.</div>';
-    }
+    const raw = Array.isArray(findings) ? findings : [];
+    const chips = raw.map((f, idx) => {
+        if (!f || (!f.term && !f.local_term && !f.display)) return '';
+        const absent = String(f.status || '').toLowerCase() === 'absent';
+        const verified = Boolean(f.verified && f.snomed_code);
+        const label = f.local_term && f.term && f.local_term.toLowerCase() !== f.term.toLowerCase()
+            ? `${f.local_term} / ${f.term}`
+            : (f.display || f.term || f.local_term);
+        const badge = verified
+            ? '<span class="chip-badge-verified" title="Verified SNOMED-CT concept">&#10003;</span>'
+            : `<span class="chip-badge-unverified" title="${escapeHtml(f.ai_suggested_code ? `Unverified (AI suggested: ${f.ai_suggested_code})` : 'Unverified — excluded from FHIR export')}">?</span>`;
+        const codeHtml = verified ? `<span class="chip-code">[${escapeHtml(String(f.snomed_code))}]</span>` : '';
+        const cls = [
+            'chip',
+            'chip-snomed',
+            absent ? 'chip-snomed-absent' : 'chip-snomed-present',
+            verified ? '' : 'chip-snomed-unverified',
+        ].filter(Boolean).join(' ');
+        const title = `${absent ? 'Absent (denied)' : 'Present'} | ${verified ? `Verified (${f.source || 'SNOMED-CT'})` : (f.ai_suggested_code ? `Unverified (AI suggested: ${f.ai_suggested_code})` : 'Unverified')} — click to edit`;
+        return `<button type="button" class="${cls}" data-snomed-index="${idx}" title="${escapeHtml(title)}">${badge}${escapeHtml(label)} ${codeHtml}</button>`;
+    }).filter(Boolean);
+
+    const addBtn = '<button type="button" class="chip chip-add" data-snomed-add="1" title="Add clinical finding (SNOMED-CT)">+ Add symptom</button>';
+    const listHtml = `<div class="chip-list">${chips.join('')}${addBtn}</div>`;
+    const noteHtml = '<div class="soap-note-inline">&#10003; verified against local SNOMED-CT cache / tx.fhir.org; ? unverified codes are excluded from FHIR export.</div>';
+
     return `
-        <div class="soap-row ${items.length === 0 ? 'soap-row-empty' : ''}">
+        <div class="soap-row ${chips.length === 0 ? 'soap-row-empty' : ''}">
             <div class="soap-label">SatuSehat Clinical Findings (SNOMED-CT)</div>
-            <div class="soap-cell">${inner}</div>
+            <div class="soap-cell">${listHtml}${noteHtml}</div>
         </div>
     `;
 }
@@ -692,8 +724,20 @@ function refreshReport() {
     }
 }
 
-// 1-click promote / undo: differential <-> working diagnosis (event delegation, survives re-render)
+// Event delegation inside SOAP report: promote differential OR open SNOMED chip popover
 reportContent.addEventListener('click', (e) => {
+    const snomedChip = e.target.closest('[data-snomed-index]');
+    if (snomedChip && currentSoapData) {
+        const idx = parseInt(snomedChip.getAttribute('data-snomed-index'), 10);
+        openSnomedPopover(idx, snomedChip);
+        return;
+    }
+    const addChip = e.target.closest('[data-snomed-add]');
+    if (addChip && currentSoapData) {
+        openSnomedPopover(-1, addChip);
+        return;
+    }
+
     const btn = e.target.closest('.chip-promote');
     if (!btn || !currentSoapData) return;
     if (isEditMode) syncEditsToData();   // keep any in-progress edits before reading data
@@ -715,6 +759,210 @@ reportContent.addEventListener('click', (e) => {
     currentSoapData.assessment.diagnosis = dx;
     soapDirty = true;
     refreshReport();
+});
+
+// ── SNOMED-CT Chip Popover Editor ────────────────────────────────────────────
+
+let snomedPopoverEl = null;
+let snomedEditingIndex = null;
+let snomedSearchTimer = null;
+let snomedSearchResults = [];
+
+function ensureSnomedPopover() {
+    if (snomedPopoverEl) return snomedPopoverEl;
+    snomedPopoverEl = document.createElement('div');
+    snomedPopoverEl.id = 'snomed-popover';
+    snomedPopoverEl.className = 'snomed-popover';
+    snomedPopoverEl.style.display = 'none';
+    document.body.appendChild(snomedPopoverEl);
+
+    snomedPopoverEl.addEventListener('click', (e) => {
+        if (!currentSoapData) return;
+        if (!currentSoapData.subjective) currentSoapData.subjective = {};
+        if (!Array.isArray(currentSoapData.subjective.clinical_findings_snomed)) {
+            currentSoapData.subjective.clinical_findings_snomed = [];
+        }
+        const list = currentSoapData.subjective.clinical_findings_snomed;
+
+        if (e.target.closest('#snomed-pop-close')) {
+            closeSnomedPopover();
+            return;
+        }
+        if (e.target.closest('#snomed-pop-toggle-status') && snomedEditingIndex >= 0 && list[snomedEditingIndex]) {
+            const cur = list[snomedEditingIndex];
+            cur.status = String(cur.status || '').toLowerCase() === 'absent' ? 'present' : 'absent';
+            soapDirty = true;
+            refreshReport();
+            renderSnomedPopoverBody();
+            return;
+        }
+        if (e.target.closest('#snomed-pop-remove') && snomedEditingIndex >= 0) {
+            list.splice(snomedEditingIndex, 1);
+            soapDirty = true;
+            closeSnomedPopover();
+            refreshReport();
+            return;
+        }
+        const pick = e.target.closest('[data-snomed-pick-index]');
+        if (pick) {
+            const rIdx = parseInt(pick.getAttribute('data-snomed-pick-index'), 10);
+            const hit = snomedSearchResults[rIdx];
+            if (!hit) return;
+            const searchInput = snomedPopoverEl.querySelector('#snomed-pop-search');
+            const queryText = searchInput ? searchInput.value.trim() : '';
+            if (snomedEditingIndex >= 0 && list[snomedEditingIndex]) {
+                const cur = list[snomedEditingIndex];
+                list[snomedEditingIndex] = {
+                    ...cur,
+                    snomed_code: hit.snomed_code,
+                    display: hit.display,
+                    term: hit.display,
+                    verified: true,
+                    source: hit.source,
+                    match_type: 'doctor',
+                };
+            } else {
+                list.push({
+                    term: hit.display,
+                    local_term: queryText || hit.display,
+                    snomed_code: hit.snomed_code,
+                    display: hit.display,
+                    status: 'present',
+                    verified: true,
+                    source: hit.source,
+                    match_type: 'doctor',
+                });
+            }
+            soapDirty = true;
+            closeSnomedPopover();
+            refreshReport();
+        }
+    });
+
+    snomedPopoverEl.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'snomed-pop-search') {
+            const q = e.target.value.trim();
+            clearTimeout(snomedSearchTimer);
+            snomedSearchTimer = setTimeout(() => runSnomedSearch(q), 250);
+        }
+    });
+
+    return snomedPopoverEl;
+}
+
+function openSnomedPopover(index, anchorEl) {
+    const pop = ensureSnomedPopover();
+    snomedEditingIndex = index;
+    snomedSearchResults = [];
+    renderSnomedPopoverBody();
+    pop.style.display = 'block';
+
+    const rect = anchorEl.getBoundingClientRect();
+    const popWidth = Math.min(340, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(rect.left + window.scrollX, window.scrollX + window.innerWidth - popWidth - 12));
+    const top = rect.bottom + window.scrollY + 6;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+
+    const input = pop.querySelector('#snomed-pop-search');
+    if (input) {
+        input.focus();
+        if (input.value.trim()) {
+            runSnomedSearch(input.value.trim());
+        }
+    }
+}
+
+function closeSnomedPopover() {
+    if (snomedPopoverEl) {
+        snomedPopoverEl.style.display = 'none';
+    }
+    snomedEditingIndex = null;
+    clearTimeout(snomedSearchTimer);
+}
+
+function renderSnomedPopoverBody() {
+    if (!snomedPopoverEl || !currentSoapData) return;
+    const list = (currentSoapData.subjective && currentSoapData.subjective.clinical_findings_snomed) || [];
+    const isAdd = snomedEditingIndex === -1;
+    const item = (!isAdd && snomedEditingIndex >= 0) ? list[snomedEditingIndex] : null;
+    const absent = item && String(item.status || '').toLowerCase() === 'absent';
+    const verified = item && Boolean(item.verified && item.snomed_code);
+    const initialQuery = item ? (item.term || item.local_term || '') : '';
+
+    const headerHtml = isAdd
+        ? `<div class="snomed-pop-header">
+               <strong>Add Clinical Finding (SNOMED-CT)</strong>
+               <button type="button" id="snomed-pop-close" class="pop-close-btn" title="Close">&times;</button>
+           </div>`
+        : `<div class="snomed-pop-header">
+               <div>
+                   <strong>${escapeHtml((item && (item.local_term || item.term)) || 'Finding')}</strong>
+                   <div class="snomed-pop-sub">
+                       ${verified
+                           ? `<span class="chip-badge-verified">&#10003; Verified</span> [${escapeHtml(String(item.snomed_code))}] (${escapeHtml(item.source || 'SNOMED-CT')})`
+                           : `<span class="chip-badge-unverified">? Unverified</span> ${item && item.ai_suggested_code ? `(AI suggested: ${escapeHtml(String(item.ai_suggested_code))})` : '(No verified code)'}`}
+                   </div>
+               </div>
+               <button type="button" id="snomed-pop-close" class="pop-close-btn" title="Close">&times;</button>
+           </div>
+           <div class="snomed-pop-controls">
+               <button type="button" id="snomed-pop-toggle-status" class="btn secondary btn-sm">
+                   Status: <strong>${absent ? 'Absent (Denied)' : 'Present'}</strong> (Toggle)
+               </button>
+               <button type="button" id="snomed-pop-remove" class="btn danger btn-sm" title="Remove finding">
+                   <i class="fa-solid fa-trash"></i> Remove
+               </button>
+           </div>`;
+
+    snomedPopoverEl.innerHTML = `
+        ${headerHtml}
+        <div class="snomed-pop-search-wrap">
+            <input id="snomed-pop-search" type="text" class="search-input" placeholder="Search SNOMED-CT (local CSV + tx.fhir.org)..." value="${escapeHtml(initialQuery)}">
+        </div>
+        <div id="snomed-pop-results" class="search-results">
+            <div class="search-hint">Type to search verified SNOMED-CT concepts</div>
+        </div>
+    `;
+}
+
+async function runSnomedSearch(query) {
+    if (!snomedPopoverEl) return;
+    const resultsEl = snomedPopoverEl.querySelector('#snomed-pop-results');
+    if (!resultsEl) return;
+    if (!query) {
+        snomedSearchResults = [];
+        resultsEl.innerHTML = '<div class="search-hint">Type to search verified SNOMED-CT concepts</div>';
+        return;
+    }
+    resultsEl.innerHTML = '<div class="search-hint">Searching SNOMED-CT...</div>';
+    try {
+        const resp = await fetch(`/api/snomed/search?q=${encodeURIComponent(query)}&remote=true&limit=10`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const payload = await resp.json();
+        snomedSearchResults = payload.results || [];
+        if (snomedSearchResults.length === 0) {
+            resultsEl.innerHTML = '<div class="search-hint">No matching SNOMED-CT concepts found.</div>';
+            return;
+        }
+        resultsEl.innerHTML = snomedSearchResults.map((hit, idx) => `
+            <button type="button" class="search-result-item" data-snomed-pick-index="${idx}">
+                <span class="sr-main">
+                    <strong>${escapeHtml(hit.display)}</strong>
+                    <span class="sr-code">${escapeHtml(hit.snomed_code)}</span>
+                </span>
+                <span class="sr-source">${escapeHtml(hit.source || 'local_csv')}</span>
+            </button>
+        `).join('');
+    } catch (err) {
+        resultsEl.innerHTML = `<div class="search-hint" style="color: var(--danger);">Search failed: ${escapeHtml(err.message)}</div>`;
+    }
+}
+
+document.addEventListener('click', (e) => {
+    if (!snomedPopoverEl || snomedPopoverEl.style.display === 'none') return;
+    if (e.target.closest('#snomed-popover') || e.target.closest('[data-snomed-index],[data-snomed-add]')) return;
+    closeSnomedPopover();
 });
 
 // ── ICD-10 Mapping Logic ─────────────────────────────────────────────────────
@@ -768,41 +1016,426 @@ async function mapSoapToIcd10(soapData) {
     }
 }
 
+let icd10SearchTimer = null;
+
 function renderIcd10Result(data) {
-    if (!icd10Content) return;
-    const isAccepted = data.status === 'AUTO_ACCEPT';
-    const confVal = typeof data.confidence === 'number' ? data.confidence : 0.0;
+    currentIcd10 = {
+        ...data,
+        approved: false,
+        secondary_codes: Array.isArray(data.secondary_codes) ? [...data.secondary_codes] : [],
+    };
+    icd10SearchOpen = false;
+    icd10SearchQuery = '';
+    icd10SearchResults = [];
+    renderIcd10Panel();
+}
+
+function renderIcd10Panel() {
+    if (!icd10Content || !currentIcd10) return;
+    const data = currentIcd10;
+    const status = String(data.status || '');
+    const isAccepted = status === 'AUTO_ACCEPT';
+    const isDoctorSelected = status === 'DOCTOR_SELECTED';
+    const hasConf = typeof data.confidence === 'number';
+    const confVal = hasConf ? data.confidence : 0.0;
     const confPct = Math.round(confVal * 100);
     const confDisplay = (confVal * 100).toFixed(1);
+    const isVerified = Boolean(data.verified_in_dictionary);
+    const secondaries = Array.isArray(data.secondary_codes) ? data.secondary_codes : [];
+
+    let pillClass = 'decision-review';
+    let pillIcon = 'fa-triangle-exclamation';
+    let pillLabel = 'Flagged for Review';
+    if (isDoctorSelected) {
+        pillClass = 'decision-doctor';
+        pillIcon = 'fa-user-doctor';
+        pillLabel = 'Doctor-selected';
+    } else if (isAccepted) {
+        pillClass = 'decision-accept';
+        pillIcon = 'fa-circle-check';
+        pillLabel = 'Auto-Accepted';
+    }
+
+    const confBlock = hasConf
+        ? `<div class="icd10-confidence-wrap">
+               <div class="confidence-labels">
+                   <span>Model Confidence (Calibrated)</span>
+                   <span class="confidence-val">${confDisplay}%</span>
+               </div>
+               <div class="confidence-bar-bg">
+                   <div class="confidence-bar-fill ${isAccepted ? '' : 'bar-warning'}" style="width: ${Math.max(6, confPct)}%"></div>
+               </div>
+           </div>`
+        : `<div class="icd10-confidence-wrap">
+               <div class="confidence-labels">
+                   <span>Coding Source</span>
+                   <span class="confidence-val">Doctor-selected</span>
+               </div>
+           </div>`;
+
+    const rationaleHtml = data.clinical_rationale
+        ? `<details class="icd10-rationale">
+               <summary>Clinical Rationale</summary>
+               <p>${escapeHtml(data.clinical_rationale)}</p>
+           </details>`
+        : '';
+
+    const secHtml = secondaries.length > 0
+        ? `<div class="icd10-secondary-list">
+               ${secondaries.map((sec, i) => {
+                   const scode = typeof sec === 'string' ? sec : sec.code;
+                   const sdesc = typeof sec === 'string' ? '' : (sec.description || '');
+                   const sconf = (typeof sec === 'object' && typeof sec.confidence === 'number')
+                       ? ` (${Math.round(sec.confidence * 100)}%)` : '';
+                   return `<span class="chip icd10-secondary-chip" title="${escapeHtml(sdesc)}">
+                       <strong>${escapeHtml(scode)}</strong>
+                       ${sdesc ? `<span>${escapeHtml(sdesc)}</span>` : ''}
+                       <span class="chip-code">${escapeHtml(sconf)}</span>
+                       <button type="button" class="chip-remove-btn" data-remove-sec-index="${i}" title="Remove secondary code">&times;</button>
+                   </span>`;
+               }).join('')}
+           </div>`
+        : '';
+
+    const searchHtml = icd10SearchOpen
+        ? `<div class="icd10-search">
+               <input id="icd10-search-input" type="text" class="search-input" placeholder="Search ICD-10 code or EN/ID term (e.g. I25.2, gagal jantung)..." value="${escapeHtml(icd10SearchQuery)}">
+               <div id="icd10-search-results" class="search-results">${renderIcd10SearchResultsHtml()}</div>
+           </div>`
+        : '';
 
     const html = `
         <div class="icd10-result-card">
             <div class="icd10-header-row">
-                <span class="icd10-code-badge">${escapeHtml(data.code || 'N/A')}</span>
-                <span class="icd10-decision-pill ${isAccepted ? 'decision-accept' : 'decision-review'}">
-                    <i class="fa-solid ${isAccepted ? 'fa-circle-check' : 'fa-triangle-exclamation'}"></i>
-                    ${isAccepted ? 'Auto-Accepted' : 'Flagged for Review'}
+                <div class="icd10-badges-left">
+                    <span class="icd10-code-badge">${escapeHtml(data.code || 'N/A')}</span>
+                    <span class="icd10-verified-badge ${isVerified ? 'verified-ok' : 'verified-no'}">
+                        ${isVerified ? '&#10003; In PERKI/WHO dictionary' : '&#10007; Not verified'}
+                    </span>
+                </div>
+                <span class="icd10-decision-pill ${pillClass}">
+                    <i class="fa-solid ${pillIcon}"></i>
+                    ${pillLabel}
                 </span>
             </div>
             <div class="icd10-desc-title">${escapeHtml(data.description || 'Unspecified Condition')}</div>
-            <div class="icd10-confidence-wrap">
-                <div class="confidence-labels">
-                    <span>Model Confidence (Calibrated)</span>
-                    <span class="confidence-val">${confDisplay}%</span>
-                </div>
-                <div class="confidence-bar-bg">
-                    <div class="confidence-bar-fill ${isAccepted ? '' : 'bar-warning'}" style="width: ${Math.max(6, confPct)}%"></div>
-                </div>
+            ${confBlock}
+            ${rationaleHtml}
+            ${secHtml}
+            <div class="icd10-actions">
+                <button type="button" id="btn-approve-icd10" class="btn secondary btn-sm btn-approve ${data.approved ? 'active' : ''}">
+                    <i class="fa-solid ${data.approved ? 'fa-circle-check' : 'fa-check'}"></i>
+                    ${data.approved ? 'Approved' : 'Approve coding'}
+                </button>
+                <button type="button" id="btn-toggle-icd10-search" class="btn secondary btn-sm">
+                    <i class="fa-solid fa-magnifying-glass"></i> ${icd10SearchOpen ? 'Close Search' : 'Edit / Search ICD-10'}
+                </button>
             </div>
+            ${searchHtml}
             <div class="icd10-footer-meta">
-                <span><i class="fa-solid fa-brain"></i> ${escapeHtml(data.mode || 'Jev System One')}</span>
-                ${data.detected_language === 'id' ? '<span title="Indonesian clinical concepts normalized to canonical English ICD-10 ontology"><i class="fa-solid fa-language"></i> ID → EN Normalized</span>' : '<span><i class="fa-solid fa-globe"></i> English</span>'}
-                <span>Threshold: ≥60%</span>
+                <span><i class="fa-solid fa-brain"></i> ${escapeHtml(data.mode || data.backend || 'Gemini Grounded')}</span>
+                ${data.detected_language === 'id' ? '<span title="Indonesian clinical concepts normalized to canonical English ICD-10 ontology"><i class="fa-solid fa-language"></i> ID &rarr; EN Normalized</span>' : '<span><i class="fa-solid fa-globe"></i> English</span>'}
+                <span>Threshold &ge;60%</span>
             </div>
         </div>
     `;
     icd10Content.innerHTML = html;
     icd10Content.style.display = 'block';
+}
+
+function renderIcd10SearchResultsHtml() {
+    if (!icd10SearchQuery.trim()) {
+        return '<div class="search-hint">Type a code or symptom/diagnosis to search</div>';
+    }
+    if (!icd10SearchResults.length) {
+        return '<div class="search-hint">No matching ICD-10 codes found.</div>';
+    }
+    return icd10SearchResults.map((hit, idx) => `
+        <div class="search-result-row">
+            <div class="sr-main">
+                <span class="sr-code">${escapeHtml(hit.code)}</span>
+                <span>${escapeHtml(hit.description)}</span>
+            </div>
+            <div class="sr-row-actions">
+                <button type="button" class="btn secondary btn-xs" data-icd10-set-primary="${idx}">Set primary</button>
+                <button type="button" class="btn secondary btn-xs" data-icd10-add-sec="${idx}">+ Secondary</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function runIcd10Search(query) {
+    icd10SearchQuery = query;
+    const container = document.getElementById('icd10-search-results');
+    if (!query.trim()) {
+        icd10SearchResults = [];
+        if (container) container.innerHTML = renderIcd10SearchResultsHtml();
+        return;
+    }
+    if (container) container.innerHTML = '<div class="search-hint">Searching PERKI/WHO ICD-10...</div>';
+    try {
+        const resp = await fetch(`/api/icd10/search?q=${encodeURIComponent(query)}&limit=15`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const payload = await resp.json();
+        icd10SearchResults = payload.results || [];
+        const target = document.getElementById('icd10-search-results');
+        if (target) target.innerHTML = renderIcd10SearchResultsHtml();
+    } catch (err) {
+        const target = document.getElementById('icd10-search-results');
+        if (target) target.innerHTML = `<div class="search-hint" style="color: var(--danger);">Search failed: ${escapeHtml(err.message)}</div>`;
+    }
+}
+
+if (icd10Content) {
+    icd10Content.addEventListener('click', (e) => {
+        if (!currentIcd10) return;
+
+        if (e.target.closest('#btn-approve-icd10')) {
+            currentIcd10.approved = !currentIcd10.approved;
+            renderIcd10Panel();
+            return;
+        }
+        if (e.target.closest('#btn-toggle-icd10-search')) {
+            icd10SearchOpen = !icd10SearchOpen;
+            renderIcd10Panel();
+            if (icd10SearchOpen) {
+                const inp = document.getElementById('icd10-search-input');
+                if (inp) inp.focus();
+            }
+            return;
+        }
+        const remBtn = e.target.closest('[data-remove-sec-index]');
+        if (remBtn) {
+            const idx = parseInt(remBtn.getAttribute('data-remove-sec-index'), 10);
+            if (Array.isArray(currentIcd10.secondary_codes)) {
+                currentIcd10.secondary_codes.splice(idx, 1);
+                renderIcd10Panel();
+            }
+            return;
+        }
+        const primBtn = e.target.closest('[data-icd10-set-primary]');
+        if (primBtn) {
+            const idx = parseInt(primBtn.getAttribute('data-icd10-set-primary'), 10);
+            const hit = icd10SearchResults[idx];
+            if (!hit) return;
+            const prevCode = currentIcd10.code;
+            const prevDesc = currentIcd10.description;
+            const prevVer = currentIcd10.verified_in_dictionary;
+            const secList = Array.isArray(currentIcd10.secondary_codes) ? [...currentIcd10.secondary_codes] : [];
+            if (prevCode && prevVer && prevCode !== hit.code && !secList.some(s => (s.code || s) === prevCode)) {
+                secList.unshift({
+                    code: prevCode,
+                    description: prevDesc,
+                    confidence: currentIcd10.confidence,
+                    rationale: 'Previous primary selection',
+                    verified_in_dictionary: true,
+                });
+            }
+            currentIcd10 = {
+                ...currentIcd10,
+                code: hit.code,
+                description: hit.description,
+                confidence: null,
+                status: 'DOCTOR_SELECTED',
+                verified_in_dictionary: true,
+                approved: true,
+                secondary_codes: secList.filter(s => (s.code || s) !== hit.code),
+            };
+            icd10SearchOpen = false;
+            renderIcd10Panel();
+            return;
+        }
+        const secBtn = e.target.closest('[data-icd10-add-sec]');
+        if (secBtn) {
+            const idx = parseInt(secBtn.getAttribute('data-icd10-add-sec'), 10);
+            const hit = icd10SearchResults[idx];
+            if (!hit) return;
+            if (!Array.isArray(currentIcd10.secondary_codes)) currentIcd10.secondary_codes = [];
+            const already = currentIcd10.code === hit.code || currentIcd10.secondary_codes.some(s => (s.code || s) === hit.code);
+            if (!already) {
+                currentIcd10.secondary_codes.push({
+                    code: hit.code,
+                    description: hit.description,
+                    confidence: null,
+                    rationale: 'Added by clinician',
+                    verified_in_dictionary: true,
+                });
+                renderIcd10Panel();
+            }
+        }
+    });
+
+    icd10Content.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'icd10-search-input') {
+            const val = e.target.value;
+            clearTimeout(icd10SearchTimer);
+            icd10SearchTimer = setTimeout(() => runIcd10Search(val), 250);
+        }
+    });
+}
+
+// ── Export FHIR (SATUSEHAT) Modal ────────────────────────────────────────────
+
+if (btnExportFhir) {
+    btnExportFhir.addEventListener('click', async () => {
+        if (!currentSoapData) return;
+        if (isEditMode) syncEditsToData();
+        openFhirModal();
+        btnExportFhir.disabled = true;
+        if (fhirModalBody) {
+            fhirModalBody.innerHTML = '<div class="fhir-loading"><div class="spinner spinner-sm"></div><p>Building &amp; validating SATUSEHAT HL7 FHIR R4 Bundle...</p></div>';
+        }
+        lastFhirBundle = null;
+        try {
+            const response = await fetch('/api/build-fhir', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    soap_data: currentSoapData,
+                    icd10: currentIcd10,
+                    snomed_findings: (currentSoapData.subjective && currentSoapData.subjective.clinical_findings_snomed) || [],
+                }),
+            });
+            if (!response.ok) {
+                const errJson = await response.json().catch(() => ({}));
+                throw new Error(errJson.error || `Server error: ${response.statusText}`);
+            }
+            const data = await response.json();
+            lastFhirBundle = data.bundle || null;
+            renderFhirModalResult(data);
+        } catch (err) {
+            if (fhirModalBody) {
+                fhirModalBody.innerHTML = `<p style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(err.message)}</p>`;
+            }
+        } finally {
+            btnExportFhir.disabled = false;
+        }
+    });
+}
+
+function openFhirModal() {
+    if (fhirModal) fhirModal.style.display = 'flex';
+}
+
+function closeFhirModal() {
+    if (fhirModal) fhirModal.style.display = 'none';
+}
+
+if (fhirModalClose) {
+    fhirModalClose.addEventListener('click', closeFhirModal);
+}
+if (fhirModal) {
+    fhirModal.addEventListener('click', (e) => {
+        if (e.target === fhirModal) closeFhirModal();
+    });
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeSnomedPopover();
+        closeFhirModal();
+    }
+});
+
+if (btnFhirCopy) {
+    btnFhirCopy.addEventListener('click', async () => {
+        if (!lastFhirBundle) return;
+        try {
+            await navigator.clipboard.writeText(JSON.stringify(lastFhirBundle, null, 2));
+            const prev = btnFhirCopy.innerHTML;
+            btnFhirCopy.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+            setTimeout(() => { btnFhirCopy.innerHTML = prev; }, 1600);
+        } catch (err) {
+            alert('Clipboard copy failed: ' + err.message);
+        }
+    });
+}
+
+if (btnFhirDownload) {
+    btnFhirDownload.addEventListener('click', () => {
+        if (!lastFhirBundle) return;
+        const jsonStr = JSON.stringify(lastFhirBundle, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/fhir+json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const d = new Date();
+        const ts = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+        link.setAttribute('href', url);
+        link.setAttribute('download', `satusehat_bundle_${ts}.fhir.json`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    });
+}
+
+function renderFhirModalResult(data) {
+    if (!fhirModalBody) return;
+    const isValid = Boolean(data.valid);
+    const errors = Array.isArray(data.errors) ? data.errors : [];
+    const warnings = Array.isArray(data.warnings) ? data.warnings : [];
+    const summary = data.resource_summary || {};
+    const cr = data.claim_readiness || {};
+    const crWarnings = Array.isArray(cr.completeness_warnings) ? cr.completeness_warnings : [];
+
+    const badgeHtml = isValid
+        ? '<span class="fhir-badge-valid">&#10003; Valid HL7 FHIR R4 Bundle: 0 errors</span>'
+        : `<span class="fhir-badge-invalid">&#10007; ${errors.length} validation error(s)</span>`;
+
+    const pillsHtml = Object.entries(summary)
+        .map(([rt, cnt]) => `<span class="resource-pill"><strong>${escapeHtml(rt)}</strong>: ${cnt}</span>`)
+        .join('');
+
+    const errorsHtml = errors.length > 0
+        ? `<div class="fhir-section fhir-errors">
+               <h4>Validation Errors</h4>
+               <ul>${errors.map(er => `<li><code>${escapeHtml(er.resource || '')}.${escapeHtml(er.path || '')}</code>: ${escapeHtml(er.message || '')}</li>`).join('')}</ul>
+           </div>`
+        : '';
+
+    const warningsHtml = warnings.length > 0
+        ? `<div class="fhir-section fhir-warnings">
+               <h4>Build &amp; Terminology Warnings</h4>
+               <ul>${warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>
+           </div>`
+        : '';
+
+    const primaryStr = cr.primary_icd10
+        ? `${cr.primary_icd10.code} - ${cr.primary_icd10.display || ''}`
+        : 'None mapped';
+
+    const crHtml = `
+        <div class="fhir-section fhir-claim-box">
+            <h4>Claim Readiness (E-Klaim Bridge)</h4>
+            <div class="claim-grid">
+                <div><span>Primary ICD-10:</span> <strong>${escapeHtml(primaryStr)}</strong></div>
+                <div><span>Confirmed Diagnosis:</span> <strong>${cr.has_confirmed_diagnosis ? 'Yes' : 'No'}</strong></div>
+                <div><span>Ready for Claim:</span> <strong>${cr.ready_for_claim ? 'Ready' : 'Incomplete'}</strong></div>
+                <div><span>Verified SNOMED / Vitals / Meds:</span> <strong>${cr.verified_snomed_count ?? 0} / ${(cr.vitals_captured || []).length} / ${cr.medication_count ?? 0}</strong></div>
+            </div>
+            ${crWarnings.length > 0
+                ? `<ul class="claim-warnings">${crWarnings.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>`
+                : ''}
+        </div>
+    `;
+
+    const prettyJson = JSON.stringify(data.bundle || {}, null, 2);
+
+    fhirModalBody.innerHTML = `
+        <div class="fhir-status-row">
+            ${badgeHtml}
+            <span class="fhir-validator-label">${escapeHtml(data.validator || '')}</span>
+        </div>
+        <div class="resource-pills">${pillsHtml}</div>
+        ${errorsHtml}
+        ${warningsHtml}
+        ${crHtml}
+        <div class="fhir-section">
+            <h4>Bundle JSON Preview</h4>
+            <pre class="fhir-json-preview">${escapeHtml(prettyJson)}</pre>
+        </div>
+    `;
 }
 
 function escapeHtml(text) {

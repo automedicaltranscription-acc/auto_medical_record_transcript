@@ -1,0 +1,368 @@
+﻿code,description,level,parent,page,ocr_fixed,min_conf,needs_review,review_reason,raw
+I00-I02,Acute rheumatic fever,block,,364,True,0.897,False,,(100-102) Acute rheumatic fever
+I00,Rheumatic fever without mention of heart involvement,category,I00-I02,364,False,0.895,False,,(I00) Rheumatic fever without mention of heart involvement
+I01,Rheumatic fever with heart involvement,category,I00-I02,364,True,0.885,False,,(i01) Rheumatic fever with heart involvement
+I01.0,Acute rheumatic pericarditis,code,I01,364,True,0.925,False,,(101.0) Acute rheumatic pericarditis
+I01.1,Acute rheumatic endocarditis,code,I01,364,True,0.898,False,,(101.1) Acute rheumatic endocarditis
+I01.2,Acute rheumatic myocarditis,code,I01,364,True,0.874,False,,(i01.2) Acute rheumatic myocarditis
+I01.8,Other acute rheumatic heart disease,code,I01,364,True,0.907,False,,(101.8) Other acute rheumatic heart disease
+I01.9,"Acute rheumatic heart disease, unspecified",code,I01,364,True,0.903,False,,"(i01.9) Acute rheumatic heart disease, unspecified"
+I02,Rheumatic chorea,category,I00-I02,364,True,0.906,False,,(102) Rheumatic chorea
+I05-I09,Chronic rheumatic heart diseases,block,,364,True,0.829,False,,(105-109) Chronic rheumatic heart diseases
+I05,Rheumatic mitral valve diseases,category,I05-I09,364,True,0.886,False,,(i05) Rheumatic mitral valve diseases
+I05.0,Mitral stenosis,code,I05,364,True,0.926,False,,(105.0) Mitral stenosis
+I05.1,Rheumatic mitral insufficiency,code,I05,364,True,0.938,False,,(105.1) Rheumatic mitral insufficiency
+I05.2,Mitral stenosis with insufficiency,code,I05,364,True,0.921,False,,(105.2) Mitral stenosis with insufficiency
+I06,Rheumatic aortic valve diseases,category,I05-I09,364,False,0.902,False,,(I06) Rheumatic aortic valve diseases
+I06.0,Rheumatic aortic stenosis,code,I06,364,True,0.931,False,,(106.0) Rheumatic aortic stenosis
+I06.1,Rheumatic aortic insufficiency,code,I06,364,True,0.923,False,,(106.1) Rheumatic aortic insufficiency
+I06.2,Rheumatic aortic stenosis with insufficiency,code,I06,364,True,0.878,False,,(106.2) Rheumatic aortic stenosis with insufficiency
+I07,Rheumatic tricuspid valve diseases,category,I05-I09,364,False,0.914,False,,(I07) Rheumatic tricuspid valve diseases
+I07.0,Tricuspid stenosis,code,I07,364,True,0.939,False,,(107.0) Tricuspid stenosis
+I07.1,Tricuspid insufficiency,code,I07,364,True,0.906,False,,(107.1) Tricuspid insufficiency
+I07.2,Tricuspid stenosis with insufficiency,code,I07,364,True,0.909,False,,(107.2) Tricuspid stenosis with insufficiency
+I08,Multiple valve diseases,category,I05-I09,364,True,0.894,False,,(108) Multiple valve diseases
+I08.0,Disorders of both mitral and aortic valves,code,I08,364,False,0.921,False,,(I08.0) Disorders of both mitral and aortic valves
+I08.1,Disorders of both mitral and tricuspid valves,code,I08,364,True,0.896,False,,(i08.1) Disorders of both mitral and tricuspid valves
+I08.2,Disorders of both aortic and tricuspid valves,code,I08,364,False,0.918,False,,(I08.2) Disorders of both aortic and tricuspid valves
+I08.3,"Combined disorders of mitral, aortic and tricuspid valves",code,I08,364,True,0.884,False,,"(108.3) Combined disorders of mitral, aortic and tricuspid valves"
+I09,Other rheumatic heart diseases,category,I05-I09,364,True,0.943,False,,(109) Other rheumatic heart diseases
+I09.0,Rheumatic myocarditis,code,I09,364,True,0.915,False,,(109.0) Rheumatic myocarditis
+I09.1,"Rheumatic diseases of endocardium, valve unspecified",code,I09,365,True,0.916,False,,"(i09.1) Rheumatic diseases of endocardium, valve unspecified"
+I09.2,Chronic rheumatic pericarditis,code,I09,365,True,0.925,False,,(109.2) Chronic rheumatic pericarditis
+I09.9,"Rheumatic heart disease, unspecified",code,I09,365,True,0.918,False,,"(109.9) Rheumatic heart disease, unspecified"
+I10-I15,Hypertensive diseases,block,,365,True,0.894,False,,(110-115) Hypertensive diseases
+I10,Essential (primary) hypertension Arterial hypertension High blood pressure,category,I10-I15,365,False,0.869,False,,(I10) Essential (primary) hypertension
+I11,Hypertensive heart disease,category,I10-I15,365,True,0.892,False,,(111) Hypertensive heart disease
+I12,Hypertensive renal disease Hypertensive nephropathy,category,I10-I15,365,True,0.926,False,,(112) Hypertensive renal disease
+I13,Hypertensive heart disease and Hypertensive renal disease,category,I10-I15,365,False,0.908,False,,(I13) Hypertensive heart disease and Hypertensive renal disease
+I15,Secondary hypertension,category,I10-I15,365,True,0.891,False,,(115) Secondary hypertension
+I15.0,Renovascular hypertension,code,I15,365,True,0.929,False,,(115.0) Renovascular hypertension
+I20-I25,Ischemic heart diseases,block,,365,True,0.912,False,,(120-125) Ischemic heart diseases
+I20,Angina pectoris,category,I20-I25,365,True,0.87,False,,(120) Angina pectoris
+I20.0,Unstable angina,code,I20,365,True,0.891,False,,(120.0) Unstable angina
+I20.1,Angina pectoris with documented spasm Prinzmetal's angina,code,I20,365,False,0.89,False,,(I20.1) Angina pectoris with documented spasm
+I20.8,Other forms of angina pectoris,code,I20,365,True,0.905,False,,(120.8) Other forms of angina pectoris
+I20.9,"Angina pectoris, unspecified",code,I20,365,True,0.886,False,,"(120.9) Angina pectoris, unspecified"
+I21,Acute myocardial infarction,category,I20-I25,365,True,0.912,False,,(121) Acute myocardial infarction
+I22,Subsequent myocardial infarction,category,I20-I25,365,True,0.931,False,,(i22) Subsequent myocardial infarction
+I23,Certain current complications following acute myocardial infarction,category,I20-I25,365,False,0.91,False,,(I23) Certain current complications following acute myocardial infarction
+I23.0, Haemopericardium as current complication following acute myocardial infarction,code,I23,365,True,0.77,True,low OCR confidence,(123.0)
+I23.1, Atrial septal defect as current complication following acute myocardial infarction,code,I23,365,True,0.815,False,,(123.1)
+I23.2, Ventricular septal defect as current complication following acute myocardial infarction,code,I23,365,True,0.874,False,,(123.2)
+I23.3, Rupture of cardiac wall without haemopericardium as current complication following acute myocardial infarction,code,I23,365,True,0.841,False,,(123.3)
+I23.4, Rupture of chordae tendineae as current complication following acute myocardial infarction,code,I23,366,True,0.86,False,,(123.4)
+I23.5, Rupture of papillary muscle as current complication following acute myocardial infarction,code,I23,366,True,0.789,True,low OCR confidence,(123.5)
+I23.6," Thrombosis of atrium, auricular appendage[disambiguation neededl, and ventricle as current complications following acute myocardial infarction",code,I23,366,True,0.807,False,,(123.6)
+I23.8,Other current complications following acute myocardial infarction,code,I23,366,True,0.931,False,,(123.8) Other current complications following acute myocardial infarction
+I24,Other acute ischaemic heart diseases,category,I20-I25,366,True,0.911,False,,(124) Other acute ischaemic heart diseases
+I24.0, Coronary thrombosis not resulting in myocardial infarction,code,I24,366,True,0.817,False,,(124.0)
+I24.1,Dressler's syndrome,code,I24,366,True,0.914,False,,(124.1) Dressler's syndrome
+I25,Chronic ischaemic heart disease,category,I20-I25,366,False,0.884,False,,(I25) Chronic ischaemic heart disease
+I25.0,"Atherosclerotic cardiovascular disease, so described",code,I25,366,True,0.943,False,,"(125.0) Atherosclerotic cardiovascular disease, so described"
+I25.1, Atherosclerotic heart disease,code,I25,366,True,0.87,False,,(125.1)
+I25.2, Old myocardial infarction,code,I25,366,True,0.871,False,,(125.2)
+I25.3, Aneurysm of heart,code,I25,366,True,0.859,False,,(125.3)
+I25.4, Coronary artery aneurysm,code,I25,366,True,0.795,True,low OCR confidence,(125.4)
+I25.5, Ischaemic cardiomyopathy,code,I25,366,True,0.872,False,,(125.5)
+I25.6, Silent myocardial ischaemia,code,I25,366,True,0.81,False,,(125.6)
+I25.8, Other forms of chronic ischaemic heart disease,code,I25,366,True,0.874,False,,(125.8)
+I25.9," Chronic ischaemic heart disease, unspecified",code,I25,366,True,0.855,False,,(125.9)
+I26-I28,Pulmonary heart disease and diseases of pulmonary circulation,block,,366,True,0.933,False,,(126-128) Pulmonary heart disease and diseases of pulmonary circulation
+I26,Pulmonary embolism,category,I26-I28,366,True,0.907,False,,(126) Pulmonary embolism
+I27,Other pulmonary heart diseases,category,I26-I28,366,True,0.869,False,,(127) Other pulmonary heart diseases
+I27.0,Primary pulmonary hypertension,code,I27,366,True,0.904,False,,(127.0) Primary pulmonary hypertension
+I27.1,Kyphoscoliotic heart disease,code,I27,366,True,0.911,False,,(127.1) Kyphoscoliotic heart disease
+I27.2,Other secondary pulmonary hypertension,code,I27,366,True,0.916,False,,(127.2) Other secondary pulmonary hypertension
+I27.8,Other specified pulmonary heart diseases,code,I27,366,True,0.907,False,,(127.8) Other specified pulmonary heart diseases
+I27.9,"Pulmonary heart disease, unspecified",code,I27,366,True,0.936,False,,"(127.9) Pulmonary heart disease, unspecified"
+I28,Other diseases of pulmonary vessels,category,I26-I28,366,False,0.906,False,,(I28) Other diseases of pulmonary vessels
+I28.0,Arteriovenous fistula of pulmonary vessels,code,I28,366,True,0.927,False,,(128.0) Arteriovenous fistula of pulmonary vessels
+I28.1,Aneurysm of pulmonary artery,code,I28,367,True,0.922,False,,(128.1) Aneurysm of pulmonary artery
+I28.8,Other specified diseases of pulmonary vessels,code,I28,367,True,0.896,False,,(128.8) Other specified diseases of pulmonary vessels
+I28.9,"Disease of pulmonary vessels, unspecified",code,I28,367,True,0.887,False,,"(128.9) Disease of pulmonary vessels, unspecified"
+I30-I52,Other forms of heart disease Pericardium,block,,367,True,0.876,False,,(130-152) Other forms of heart disease
+I30,Acute pericarditis,category,I30-I52,367,False,0.901,False,,(I30) Acute pericarditis
+I31,Other diseases of pericardium,category,I30-I52,367,True,0.884,False,,(l31) Other diseases of pericardium
+I31.0,Chronic adhesive pericarditis,code,I31,367,True,0.932,False,,(131.0) Chronic adhesive pericarditis
+I31.1,Chronic constrictive pericarditis,code,I31,367,True,0.914,False,,(131.1) Chronic constrictive pericarditis
+I31.2,"Haemopericardium, not elsewhere classified",code,I31,367,True,0.883,False,,"(l31.2) Haemopericardium, not elsewhere classified"
+I31.3,Pericardial effusion (noninflammatory),code,I31,367,True,0.916,False,,(131.3) Pericardial effusion (noninflammatory)
+I31.8,Other specified diseases of pericardium,code,I31,367,True,0.926,False,,(131.8) Other specified diseases of pericardium
+I31.9,"Disease of pericardium, unspecified Cardiac tamponade",code,I31,367,False,0.869,False,,"(I31.9) Disease of pericardium, unspecified"
+I32,Pericarditis in diseases classified elsewhere Endocardium (including heart valves),category,I30-I52,367,True,0.909,False,,(l32) Pericarditis in diseases classified elsewhere
+I33,Acute and subacute endocarditis,category,I30-I52,367,True,0.885,False,,(i33) Acute and subacute endocarditis
+I34,Nonrheumatic mitral valve disorders,category,I30-I52,367,False,0.882,False,,(I34) Nonrheumatic mitral valve disorders
+I34.0,Mitral (valve) insufficiency Mitral regurgitation,code,I34,367,True,0.889,False,,(134.0) Mitral (valve) insufficiency
+I34.1,Mitral (valve) prolapse,code,I34,367,True,0.847,False,,(134.1) Mitral (valve) prolapse
+I34.2,Nonrheumatic mitral (valve) stenosis,code,I34,367,False,0.928,False,,(I34.2) Nonrheumatic mitral (valve) stenosis
+I35,Nonrheumatic aortic valve disorders,category,I30-I52,367,False,0.925,False,,(I35) Nonrheumatic aortic valve disorders
+I35.0,Aortic (valve) stenosis,code,I35,367,True,0.868,False,,(135.0) Aortic (valve) stenosis
+I35.1,Aortic (valve) insufficiency,code,I35,367,True,0.875,False,,(135.1) Aortic (valve) insufficiency
+I35.2,Aortic (valve) stenosis with insufficiency,code,I35,367,True,0.929,False,,(135.2) Aortic (valve) stenosis with insufficiency
+I36,Nonrheumatic tricuspid valve disorders,category,I30-I52,367,False,0.91,False,,(I36) Nonrheumatic tricuspid valve disorders
+I36.0,Nonrheumatic tricuspid (valve) stenosis,code,I36,367,False,0.887,False,,(I36.0) Nonrheumatic tricuspid (valve) stenosis
+I36.1,Nonrheumatic tricuspid (valve) insufficiency,code,I36,368,True,0.909,False,,(136.1) Nonrheumatic tricuspid (valve) insufficiency
+I36.2,Nonrheumatic tricuspid (valve) stenosis with insufficiency,code,I36,368,False,0.912,False,,(I36.2) Nonrheumatic tricuspid (valve) stenosis with insufficiency
+I37,Pulmonary valve disorders,category,I30-I52,368,False,0.881,False,,(I37) Pulmonary valve disorders
+I37.0,Pulmonary valve stenosis,code,I37,368,True,0.851,False,,(137.0) Pulmonary valve stenosis
+I37.1,Pulmonary valve insufficiency,code,I37,368,True,0.879,False,,(137.1) Pulmonary valve insufficiency
+I37.2,Pulmonary valve stenosis with insufficiency,code,I37,368,False,0.895,False,,(I37.2) Pulmonary valve stenosis with insufficiency
+I38,"Endocarditis, valve unspecified",category,I30-I52,368,False,0.875,False,,"(I38) Endocarditis, valve unspecified"
+I39,Endocarditis and heart valve disorders in diseases classified elsewhere Myocardium / cardiomyopathy,category,I30-I52,368,True,0.907,False,,(i39) Endocarditis and heart valve disorders in diseases classified elsewhere
+I40,Acute myocarditis,category,I30-I52,368,True,0.904,False,,(140) Acute myocarditis
+I41,Myocarditis in diseases classified elsewhere,category,I30-I52,368,False,0.929,False,,(I41) Myocarditis in diseases classified elsewhere
+I42,Cardiomyopathy,category,I30-I52,368,True,0.898,False,,(142) Cardiomyopathy
+I42.0,Dilated cardiomyopathy,code,I42,368,True,0.91,False,,(142.0) Dilated cardiomyopathy
+I42.1,Obstructive hypertrophy cardiomyopathy,code,I42,368,True,0.925,False,,(142.1) Obstructive hypertrophy cardiomyopathy
+I42.2,Other hypertrophic cardiomyopathy,code,I42,368,True,0.919,False,,(142.2) Other hypertrophic cardiomyopathy
+I42.3,Endomyocardial (eosinophilic) disease Endomyocardial (tropical) fibrosis Loffler's endocarditis,code,I42,368,True,0.828,False,,(142.3) Endomyocardial (eosinophilic) disease
+I42.4,Endocardial fibroelastosis,code,I42,368,True,0.896,False,,(142.4) Endocardial fibroelastosis
+I42.5,Other restrictive cardiomyopathy,code,I42,368,True,0.912,False,,(142.5) Other restrictive cardiomyopathy
+I42.6,Alcoholic cardiomyopathy,code,I42,368,True,0.939,False,,(142.6) Alcoholic cardiomyopathy
+I42.8,Other cardiomyopathies Arrhythmogenic right ventricular dysplasia,code,I42,368,True,0.939,False,,(142.8) Other cardiomyopathies
+I43,Cardiomyopathy in diseases classified elsewhere Atrioventricular and left bundle-branch block,category,I30-I52,368,False,0.922,False,,(I43) Cardiomyopathy in diseases classified elsewhere
+I44,Atrioventricular and left bundle-branch block,category,I30-I52,368,False,0.943,False,,(I44) Atrioventricular and left bundle-branch block
+I44.0,"Atrioventricular block, first degree",code,I44,368,True,0.905,False,,"(144.0) Atrioventricular block, first degree"
+I44.1,"Atrioventricular block, second degree",code,I44,368,True,0.925,False,,"(144.1) Atrioventricular block, second degree"
+I44.2,"Atrioventricular block, complete",code,I44,368,True,0.923,False,,"(144.2) Atrioventricular block, complete"
+I44.3,Other and unspecified atrioventricular block,code,I44,369,True,0.921,False,,(l44.3) Other and unspecified atrioventricular block
+I44.30,Unspecified atrioventricular block,code,I44,369,True,0.921,False,,(144.30) Unspecified atrioventricular block
+I44.39,Other atrioventricular block,code,I44,369,True,0.898,False,,(144.39) Other atrioventricular block
+I44.4,Left anterior fascicular block,code,I44,369,True,0.921,False,,(144.4) Left anterior fascicular block
+I44.5,Left posterior fascicular block,code,I44,369,True,0.891,False,,(144.5) Left posterior fascicular block
+I44.6,Other and unspecified fascicular block,code,I44,369,True,0.925,False,,(l44.6) Other and unspecified fascicular block
+I44.60,Unspecified fascicular block,code,I44,369,True,0.928,False,,(144.60) Unspecified fascicular block
+I44.69,Other fascicular block,code,I44,369,True,0.871,False,,(144.69) Other fascicular block
+I44.7,"Left bundle-branch block, unspecified Other conduction disorders",code,I44,369,True,0.903,False,,"(144.7) Left bundle-branch block, unspecified"
+I45,Other conduction disorders,category,I30-I52,369,False,0.921,False,,(I45) Other conduction disorders
+I45.0,Right fascicular block,code,I45,369,True,0.915,False,,(145.0) Right fascicular block
+I45.1,Other and unspecified right bundle-branch block,code,I45,369,True,0.938,False,,(145.1) Other and unspecified right bundle-branch block
+I45.10,Unspecified right bundle-branch block,code,I45,369,True,0.893,False,,(145.10) Unspecified right bundle-branch block
+I45.19,Other right bundle-branch block,code,I45,369,True,0.905,False,,(145.19) Other right bundle-branch block
+I45.2,Bifascicular block,code,I45,369,True,0.915,False,,(145.2) Bifascicular block
+I45.3,Trifascicular block,code,I45,369,True,0.929,False,,(145.3) Trifascicular block
+I45.4,Nonspecific intraventricular block,code,I45,369,False,0.889,False,,(I45.4) Nonspecific intraventricular block
+I45.5,Other specified heart block,code,I45,369,True,0.911,False,,(145.5) Other specified heart block
+I45.6,Pre-excitation syndrome,code,I45,369,True,0.902,False,,(145.6) Pre-excitation syndrome
+I45.8,Other specified conduction disorders,code,I45,369,False,0.911,False,,(I45.8) Other specified conduction disorders
+I45.81,Long QT syndrome,code,I45,369,True,0.918,False,,(145.81) Long QT syndrome
+I45.89,Other specified conduction disorders,code,I45,369,True,0.893,False,,(l45.89) Other specified conduction disorders
+I45.9,"Conduction disorder, unspecified Cardiac Arrest",code,I45,369,False,0.878,False,,"(I45.9) Conduction disorder, unspecified"
+I46,Cardiac arrest,category,I30-I52,369,True,0.861,False,,(146) Cardiac arrest
+I46.2,Cardiac arrest due to underlying cardiac condition,code,I46,369,False,0.887,False,,(I46.2) Cardiac arrest due to underlying cardiac condition
+I46.8,Cardiac arrest due to other underlying condition,code,I46,369,True,0.921,False,,(146.8) Cardiac arrest due to other underlying condition
+I46.9,"Cardiac arrest, cause unspecified",code,I46,369,True,0.913,False,,"(146.9) Cardiac arrest, cause unspecified"
+,Paroxysmal Tachcardia,unparsed,,370,False,0.893,True,unparsed line,Paroxysmal Tachcardia
+I47,Paroxysmal tachycardia,category,I30-I52,370,True,0.888,False,,(147) Paroxysmal tachycardia
+I47.0,Re-entry ventricular arrhythmia,code,I47,370,True,0.93,False,,(147.0) Re-entry ventricular arrhythmia
+I47.1,Supraventricular tachycardia,code,I47,370,True,0.872,False,,(147.1) Supraventricular tachycardia
+I47.2,Ventricular tachycardia,code,I47,370,True,0.874,False,,(147.2) Ventricular tachycardia
+I47.9,"Paroxysmal tachycardia, unspecified Atrial Fibrillation and Flutter",code,I47,370,False,0.922,False,,"(I47.9) Paroxysmal tachycardia, unspecified"
+I48,Atrial fibrillation and flutter,category,I30-I52,370,True,0.907,False,,(148) Atrial fibrillation and flutter
+I48.0,Paroxysmal atrial fibrillation,code,I48,370,True,0.912,False,,(148.0) Paroxysmal atrial fibrillation
+I48.1,Persistent atrial fibrillation,code,I48,370,True,0.903,False,,(148.1) Persistent atrial fibrillation
+I48.2,Chronic atrial fibrillation,code,I48,370,True,0.916,False,,(148.2) Chronic atrial fibrillation
+I48.3,Typical atrial flutter,code,I48,370,True,0.891,False,,(148.3) Typical atrial flutter
+I48.4,Atypical atrial flutter,code,I48,370,True,0.936,False,,(148.4) Atypical atrial flutter
+I48.9,Unspecified atrial fibrillation and atrial flutter,code,I48,370,False,0.922,False,,(I48.9) Unspecified atrial fibrillation and atrial flutter
+I48.91,Unspecified atrial fibrillation,code,I48,370,True,0.887,False,,(148.91) Unspecified atrial fibrillation
+I48.92,Unspecified atrial flutter Other Cardiac Arrhytmias,code,I48,370,True,0.894,False,,(148.92) Unspecified atrial flutter
+I49,Other cardiac arrhythmias,category,I30-I52,370,True,0.898,False,,(149) Other cardiac arrhythmias
+I49.0,Ventricular fibrillation and flutter,code,I49,370,True,0.885,False,,(149.0) Ventricular fibrillation and flutter
+I49.01,Ventricular fibrillation,code,I49,370,True,0.905,False,,(149.01) Ventricular fibrillation
+I49.02,Ventricular flutter,code,I49,370,True,0.88,False,,(149.02) Ventricular flutter
+I49.1,Atrial premature depolarization,code,I49,370,True,0.891,False,,(149.1) Atrial premature depolarization
+I49.2,Junctional premature depolarization,code,I49,370,True,0.906,False,,(149.2) Junctional premature depolarization
+I49.3,Ventricular premature depolarization,code,I49,370,False,0.902,False,,(I49.3) Ventricular premature depolarization
+I49.4,Other and unspecified premature depolarization,code,I49,370,True,0.909,False,,(149.4) Other and unspecified premature depolarization
+I49.40,Unspecified premature depolarization,code,I49,370,True,0.892,False,,(149.40) Unspecified premature depolarization
+I49.49,Other premature depolarization,code,I49,370,True,0.934,False,,(149.49) Other premature depolarization
+I49.5,Sick sinus syndrome,code,I49,370,True,0.913,False,,(149.5) Sick sinus syndrome
+I49.8,Other specified cardiac arrhythmias,code,I49,370,True,0.911,False,,(149.8) Other specified cardiac arrhythmias
+I49.9,"Cardiac arrhythmia, unspecified Other",code,I49,370,True,0.815,False,,"(149.9) Cardiac arrhythmia, unspecified"
+I50,Heart failure,category,I30-I52,371,True,0.885,False,,(150) Heart failure
+I50.0,Congestive heart failure Congestive heart failure,code,I50,371,True,0.844,False,,(150.0) Congestive heart failure
+I50.1,Left ventricular failure Cardiac asthma,code,I50,371,True,0.895,False,,(150.1) Left ventricular failure
+I50.9,"Heart failure, unspecified",code,I50,371,True,0.924,False,,"(150.9) Heart failure, unspecified"
+I51,Complications and ill-defined descriptions of heart disease,category,I30-I52,371,True,0.936,False,,(151) Complications and ill-defined descriptions of heart disease
+I51.0,"Cardiac septal defect, acquired",code,I51,371,True,0.899,False,,"(151.0) Cardiac septal defect, acquired"
+I51.1,"Rupture of chordae tendineae, not elsewhere classified",code,I51,371,True,0.906,False,,"(151.1) Rupture of chordae tendineae, not elsewhere classified"
+I51.2,"Rupture of papillary muscle, not elsewhere classified",code,I51,371,True,0.898,False,,"(151.2) Rupture of papillary muscle, not elsewhere classified"
+I51.3,"Intracardiac thrombosis, not elsewhere classified",code,I51,371,True,0.937,False,,"(151.3) Intracardiac thrombosis, not elsewhere classified"
+I51.4,"Myocarditis, unspecified",code,I51,371,True,0.892,False,,"(151.4) Myocarditis, unspecified"
+I51.5,Myocardial degeneration,code,I51,371,True,0.86,False,,(151.5) Myocardial degeneration
+I51.6,"Cardiovascular disease, unspecified",code,I51,371,False,0.899,False,,"(I51.6) Cardiovascular disease, unspecified"
+I51.7,Cardiomegaly Ventricular hypertrophy Left ventricular hypertrophy,code,I51,371,True,0.913,False,,(151.7) Cardiomegaly
+I51.8,Other ill-defined heart diseases,code,I51,371,True,0.858,False,,(151.8) Other ill-defined heart diseases
+I51.9,"Heart disease, unspecified",code,I51,371,True,0.914,False,,"(151.9) Heart disease, unspecified"
+I52,Other heart disorders in diseases classified elsewhere,category,I30-I52,371,False,0.896,False,,(I52) Other heart disorders in diseases classified elsewhere
+I60-I69,Cerebrovascular diseases,block,,371,True,0.887,False,,(160-169) Cerebrovascular diseases
+I65.0,Occlusion and stenosis of vertebral artery,code,I65,371,True,0.939,True,parent category not seen,(165.0) Occlusion and stenosis of vertebral artery
+I65.1,Occlusion and stenosis of basilar artery,code,I65,371,True,0.918,True,parent category not seen,(165.1) Occlusion and stenosis of basilar artery
+I65.2,Occlusion and stenosis of carotid artery,code,I65,371,True,0.943,True,parent category not seen,(165.2) Occlusion and stenosis of carotid artery
+I67.4,Hypertensive encephalopathy,code,I67,371,True,0.94,True,parent category not seen,(167.4) Hypertensive encephalopathy
+I70-I79,"Diseases of arteries, arterioles and capillaries",block,,371,True,0.898,False,,"(170-179) Diseases of arteries, arterioles and capillaries"
+I70,Atherosclerosis Arteriolosclerosis Arteriosclerosis Arteriosclerotic vascular disease,category,I70-I79,371,True,0.819,False,,(170) Atherosclerosis
+,Atheroma,unparsed,,372,False,0.87,True,unparsed line,Atheroma
+I71,Aortic aneurysm and dissection,category,I70-I79,372,True,0.919,False,,(171) Aortic aneurysm and dissection
+I71.0,Dissection of aorta (any part),code,I71,372,True,0.882,False,,(171.0) Dissection of aorta (any part)
+I71.1,"Thoracic aortic aneurysm, ruptured",code,I71,372,True,0.92,False,,"(i71.1) Thoracic aortic aneurysm, ruptured"
+I71.2,"Thoracic aortic aneurysm, without mention of rupture",code,I71,372,True,0.897,False,,"(i71.2) Thoracic aortic aneurysm, without mention of rupture"
+I71.3,"Abdominal aortic aneurysm, ruptured",code,I71,372,True,0.923,False,,"(171.3) Abdominal aortic aneurysm, ruptured"
+I71.4,"Abdominal aortic aneurysm, without mention of rupture",code,I71,372,True,0.896,False,,"(171.4) Abdominal aortic aneurysm, without mention of rupture"
+I71.5,"Thoracoabdominal aortic aneurysm, ruptured",code,I71,372,True,0.946,False,,"(171.5) Thoracoabdominal aortic aneurysm, ruptured"
+I71.6,"Thoracoabdominal aortic aneurysm, without mention of rupture",code,I71,372,True,0.93,False,,"(171.6) Thoracoabdominal aortic aneurysm, without mention of rupture"
+I71.8,"Aortic aneurysm of unspecified site, ruptured",code,I71,372,True,0.921,False,,"(171.8) Aortic aneurysm of unspecified site, ruptured"
+I71.9,"Aortic aneurysm of unspecified site, without mention of rupture",code,I71,372,True,0.899,False,,"(171.9) Aortic aneurysm of unspecified site, without mention of rupture"
+I72,Other aneurysm,category,I70-I79,372,True,0.851,False,,(172) Other aneurysm
+I73,Other peripheral vascular diseases,category,I70-I79,372,True,0.924,False,,(i73) Other peripheral vascular diseases
+I73.0,Raynaud's syndrome,code,I73,372,True,0.913,False,,(173.0) Raynaud's syndrome
+I73.1,Thromboangitis obliterans (Buerger),code,I73,372,True,0.904,False,,(173.1) Thromboangitis obliterans (Buerger)
+I73.8,Other specified peripheral vascular diseases Acrocyanosis Acroparaesthesia Erythrocyanosis Erythromelalgia,code,I73,372,True,0.877,False,,(173.8) Other specified peripheral vascular diseases
+I73.9,"Peripheral vascular disease, unspecified Intermittent claudication Spasm of artery",code,I73,372,True,0.876,False,,"(173.9) Peripheral vascular disease, unspecified"
+I74,Arterial embolism and thrombosis,category,I70-I79,372,True,0.896,False,,(174) Arterial embolism and thrombosis
+I77,Other disorders of arteries and arterioles,category,I70-I79,372,True,0.934,False,,(177) Other disorders of arteries and arterioles
+I77.0,"Arteriovenous fistula, acquired",code,I77,372,True,0.896,False,,"(177.0) Arteriovenous fistula, acquired"
+I77.1,Stricture of artery,code,I77,372,True,0.882,False,,(177.1) Stricture of artery
+I77.2,Rupture of artery,code,I77,372,True,0.906,False,,(177.2) Rupture of artery
+I77.3,Arterial fibromuscular dysplasia,code,I77,372,True,0.92,False,,(177.3) Arterial fibromuscular dysplasia
+I77.4,Coeliac artery compression syndrome,code,I77,372,True,0.883,False,,(177.4) Coeliac artery compression syndrome
+I77.5,Necrosis of artery,code,I77,372,True,0.874,False,,(177.5) Necrosis of artery
+I77.6,"Arteritis, unspecified",code,I77,372,True,0.93,False,,"(177.6) Arteritis, unspecified"
+I77.8,Other specified disorders of arteries and arterioles,code,I77,373,True,0.906,False,,(177.8) Other specified disorders of arteries and arterioles
+I77.9,"Disorder of arteries and arterioles, unspecified",code,I77,373,True,0.915,False,,"(177.9) Disorder of arteries and arterioles, unspecified"
+I78,Diseases of capillaries,category,I70-I79,373,True,0.881,False,,(178) Diseases of capillaries
+I78.0,Hereditary haemorrhagic telangiectasia,code,I78,373,True,0.893,False,,(178.0) Hereditary haemorrhagic telangiectasia
+I78.1,"Naevus, non-neoplastic Naevus araneus Spider naevus Stellar naevus",code,I78,373,False,0.876,False,,"(I78.1) Naevus, non-neoplastic"
+I78.8,Other diseases of capillaries,code,I78,373,True,0.906,False,,(178.8) Other diseases of capillaries
+I78.9,"Disease of capillaries, unspecified",code,I78,373,True,0.925,False,,"(178.9) Disease of capillaries, unspecified"
+I79,"Disorders of arteries, arterioles and capillaries in diseases classified elsewhere",category,I70-I79,373,True,0.792,True,low OCR confidence,"(i79) Disorders of arteries, arterioles and capillaries in diseases classified"
+I80-I89,"Diseases of veins, lymphatic vessels and lymph nodes, not elsewhere classified",block,,373,True,0.823,False,,"(180-189) Diseases of veins, lymphatic vessels and lymph nodes, not elsewhere"
+I80,Phlebitis and thrombophlebitis,category,I80-I89,373,True,0.925,False,,(180) Phlebitis and thrombophlebitis
+I80.0,Phlebitis and thrombophlebitis of superficial vessels of lower extremities,code,I80,373,True,0.853,False,,(180.0) Phlebitis and thrombophlebitis of superficial vessels of lower
+I80.1,Phlebitis and thrombophlebitis of femoral vein,code,I80,373,True,0.912,False,,(180.1) Phlebitis and thrombophlebitis of femoral vein
+I80.2,Phlebitis and thrombophlebitis of other deep vessels of lower extremities Deep vein thrombosis NOS,code,I80,373,True,0.897,False,,(180.2) Phlebitis and thrombophlebitis of other deep vessels of lower
+I81,Portal vein thrombosis,category,I80-I89,373,True,0.89,False,,(i81) Portal vein thrombosis
+I82,Other venous embolism and venous thrombosis,category,I80-I89,373,True,0.89,False,,(i82) Other venous embolism and venous thrombosis
+I82.0,Budd-Chiari syndrome,code,I82,373,True,0.915,False,,(182.0) Budd-Chiari syndrome
+I82.1,Thrombophlebitis migrans,code,I82,373,True,0.896,False,,(182.1) Thrombophlebitis migrans
+I82.2,Embolism and thrombosis of vena cava,code,I82,373,True,0.87,False,,(182.2) Embolism and thrombosis of vena cava
+I82.3,Embolism and thrombosis of renal vein,code,I82,373,True,0.912,False,,(182.3) Embolism and thrombosis of renal vein
+I82.8,Embolism and thrombosis of other specified veins Paget-Schroetter disease,code,I82,373,True,0.927,False,,(182.8) Embolism and thrombosis of other specified veins
+I83,Varicose veins of lower extremities,category,I80-I89,373,True,0.929,False,,(183) Varicose veins of lower extremities
+I83.0,"Varicose veins of lower extremities with ulcer Varicose ulcer (lower extremity, any part)",code,I83,373,True,0.917,False,,(183.0) Varicose veins of lower extremities with ulcer
+I83.1,Varicose veins of lower extremities with inflammation,code,I83,374,True,0.897,False,,(183.1) Varicose veins of lower extremities with inflammation
+I83.2,Varicose veins of lower extremities with both ulcer and inflammation,code,I83,374,True,0.807,False,,(183.2) Varicose veins of lower extremities with both ulcer and
+I83.9,Varicose veins of lower extremities without ulcer or inflammation,code,I83,374,True,0.926,False,,(183.9) Varicose veins of lower extremities without ulcer or inflammation
+I87,Other disorders of veins,category,I80-I89,374,True,0.861,False,,(187) Other disorders of veins
+I87.0,Postphlebitic syndrome,code,I87,374,True,0.858,False,,(187.0) Postphlebitic syndrome
+I87.1,Compression of vein Superior vena cava syndrome,code,I87,374,True,0.913,False,,(187.1) Compression of vein
+I87.8,Other specified disorders of veins,code,I87,374,True,0.88,False,,(i87.8) Other specified disorders of veins
+I87.9,"Disorder of vein, unspecified",code,I87,374,True,0.908,False,,"(187.9) Disorder of vein, unspecified"
+I95-I99,Other and unspecified disorders of the circulatory system,block,,374,True,0.922,False,,(195-199) Other and unspecified disorders of the circulatory system
+I95,Hypotension,category,I95-I99,374,True,0.879,False,,(i95) Hypotension
+I95.0,Idiopathic hypotension,code,I95,374,True,0.858,False,,(i95.0) Idiopathic hypotension
+I95.1,Orthostatic hypotension,code,I95,374,True,0.883,False,,(195.1) Orthostatic hypotension
+I95.2,Hypotension due to drugs,code,I95,374,True,0.876,False,,(i95.2) Hypotension due to drugs
+I95.8,"Hypotension, other",code,I95,374,True,0.922,False,,"(i95.8) Hypotension, other"
+I95.9,"Hypotension, unspecified",code,I95,374,True,0.85,False,,"(195.9) Hypotension, unspecified"
+I97,"Postprocedural disorders of circulatory system, not elsewhere classified",category,I95-I99,374,True,0.948,False,,"(i97) Postprocedural disorders of circulatory system, not elsewhere classified"
+I97.0,Postcardiotomy syndrome,code,I97,374,True,0.914,False,,(197.0) Postcardiotomy syndrome
+I98,Other disorders of circulatory system in diseases classified elsewhere,category,I95-I99,374,True,0.902,False,,(i98) Other disorders of circulatory system in diseases classified elsewhere
+I99,Other and unspecified disorders of circulatory system Cardiovascular Disorders Originating in the Perinatal Period,category,I95-I99,374,True,0.917,False,,(i99) Other and unspecified disorders of circulatory system
+P29,Cardiovascular disorders originating in the perinatal period,category,I95-I99,374,False,0.936,True,category outside block range,(P29) Cardiovascular disorders originating in the perinatal period
+P29.0,Neonatal cardiac failure,code,P29,374,False,0.891,False,,(P29.0) Neonatal cardiac failure
+P29.1,Neonatal cardiac dysrhythmia,code,P29,374,False,0.915,False,,(P29.1) Neonatal cardiac dysrhythmia
+P29.11,Neonatal tachycardia,code,P29,374,False,0.912,False,,(P29.11) Neonatal tachycardia
+P29.12,Neonatal bradycardia,code,P29,374,False,0.882,False,,(P29.12) Neonatal bradycardia
+P29.2,Neonatal hypertension,code,P29,374,False,0.923,False,,(P29.2) Neonatal hypertension
+P29.3,Persistent fetal circulation,code,P29,374,False,0.947,False,,(P29.3) Persistent fetal circulation
+P29.4,Transient myocardial ischemia in newborn,code,P29,374,False,0.927,False,,(P29.4) Transient myocardial ischemia in newborn
+P29.8,Other cardiovascular disorders originating in the perinatal period,code,P29,375,False,0.915,False,,(P29.8) Other cardiovascular disorders originating in the perinatal period
+P29.81,Cardiac arrest of newborn,code,P29,375,False,0.926,False,,(P29.81) Cardiac arrest of newborn
+P29.89,Other cardiovascular disorders originating in the perinatal period,code,P29,375,False,0.848,False,,(P29.89) Other cardiovascular disorders originating in the
+P29.9,"Cardiovascular disorder originating in the perinatal period, unspecified",code,P29,375,False,0.839,False,,"(P29.9) Cardiovascular disorder originating in the perinatal period,"
+Q20-Q28,Congenital Malformation of Circulatory System,block,,375,False,0.946,False,,(Q20-Q28) Congenital Malformation of Circulatory System
+Q20,Congenital malformations of cardiac chambers and connections,category,Q20-Q28,375,False,0.911,False,,(Q20) Congenital malformations of cardiac chambers and connections
+Q20.0,Common arterial trunk Persistent truncus arteriosus,code,Q20,375,False,0.884,False,,(Q20.0) Common arterial trunk
+Q20.1,Double outlet right ventricle Taussig-Bing syndrome,code,Q20,375,False,0.88,False,,(Q20.1) Double outlet right ventricle
+Q20.2,Double outlet left ventricle,code,Q20,375,False,0.916,False,,(Q20.2) Double outlet left ventricle
+Q20.3,Discordant ventriculoarterial connection Dextrotransposition of aorta Transposition of great vessels (complete),code,Q20,375,False,0.923,False,,(Q20.3) Discordant ventriculoarterial connection
+Q20.4,Double inlet ventricle,code,Q20,375,False,0.894,False,,(Q20.4) Double inlet ventricle
+Q20.5,Discordant atrioventricular connection Corrected transposition,code,Q20,375,False,0.9,False,,(Q20.5) Discordant atrioventricular connection
+Q20.6,Isomerism of atrial appendages,code,Q20,375,False,0.892,False,,(Q20.6) Isomerism of atrial appendages
+Q21,Congenital malformations of cardiac septa,category,Q20-Q28,375,False,0.911,False,,(Q21) Congenital malformations of cardiac septa
+Q21.0,Ventricular septal defect,code,Q21,375,False,0.89,False,,(Q21.0) Ventricular septal defect
+Q21.1,Atrial septal defect,code,Q21,375,False,0.924,False,,(Q21.1) Atrial septal defect
+Q21.2,Atrioventricular septal defect Common atrioventricular canal Endocardial cushion defect Ostium primum atrial septal defect (type I),code,Q21,375,False,0.864,False,,(Q21.2) Atrioventricular septal defect
+Q21.3,Tetralogy of Fallot,code,Q21,375,False,0.902,False,,(Q21.3) Tetralogy of Fallot
+Q21.4,Aortopulmonary septal defect Aortic septal defect Aortopulmonary window,code,Q21,375,False,0.917,False,,(Q21.4) Aortopulmonary septal defect
+Q21.8,Other congenital malformations of cardiac septa,code,Q21,375,False,0.931,False,,(Q21.8) Other congenital malformations of cardiac septa
+,Eisenmenger's syndrome,unparsed,,376,False,0.907,True,unparsed line,Eisenmenger's syndrome
+Q22,Congenital malformations of pulmonary and tricuspid valves,category,Q20-Q28,376,False,0.929,False,,(Q22) Congenital malformations of pulmonary and tricuspid valves
+Q22.0,Pulmonary valve atresia,code,Q22,376,False,0.924,False,,(Q22.0) Pulmonary valve atresia
+Q22.1,Congenital pulmonary valve stenosis,code,Q22,376,False,0.934,False,,(Q22.1) Congenital pulmonary valve stenosis
+Q22.2,Congenital pulmonary valve insufficiency,code,Q22,376,False,0.91,False,,(Q22.2) Congenital pulmonary valve insufficiency
+Q22.3,Other congenital malformations of pulmonary valve,code,Q22,376,False,0.928,False,,(Q22.3) Other congenital malformations of pulmonary valve
+Q22.4,Congenital tricuspid stenosis Tricuspid atresia,code,Q22,376,False,0.899,False,,(Q22.4) Congenital tricuspid stenosis
+Q22.5,Ebstein's anomaly,code,Q22,376,False,0.927,False,,(Q22.5) Ebstein's anomaly
+Q22.6,Hypoplastic right heart syndrome,code,Q22,376,False,0.946,False,,(Q22.6) Hypoplastic right heart syndrome
+Q22.8,Other congenital malformations of tricuspid valve,code,Q22,376,False,0.933,False,,(Q22.8) Other congenital malformations of tricuspid valve
+Q22.9,"Congenital malformation of tricuspid valve, unspecified",code,Q22,376,False,0.923,False,,"(Q22.9) Congenital malformation of tricuspid valve, unspecified"
+Q23,Congenital malformations of aortic and mitral valves,category,Q20-Q28,376,False,0.918,False,,(Q23) Congenital malformations of aortic and mitral valves
+Q23.0,Congenital stenosis of aortic valve,code,Q23,376,False,0.906,False,,(Q23.0) Congenital stenosis of aortic valve
+Q23.1,Congenital insufficiency of aortic valve,code,Q23,376,False,0.933,False,,(Q23.1) Congenital insufficiency of aortic valve
+Q23.2,Congenital mitral stenosis,code,Q23,376,False,0.929,False,,(Q23.2) Congenital mitral stenosis
+Q23.3,Congenital mitral insufficiency,code,Q23,376,False,0.903,False,,(Q23.3) Congenital mitral insufficiency
+Q23.4,Hypoplastic left heart syndrome,code,Q23,376,False,0.891,False,,(Q23.4) Hypoplastic left heart syndrome
+Q23.8,Other congenital malformations of aortic and mitral valves,code,Q23,376,False,0.899,False,,(Q23.8) Other congenital malformations of aortic and mitral valves
+Q23.9,"Congenital malformation of aortic and mitral valves, unspecified",code,Q23,376,False,0.92,False,,"(Q23.9) Congenital malformation of aortic and mitral valves, unspecified"
+Q24,Other congenital malformations of heart,category,Q20-Q28,376,False,0.932,False,,(Q24) Other congenital malformations of heart
+Q24.0,Dextrocardia,code,Q24,376,False,0.903,False,,(Q24.0) Dextrocardia
+Q24.1,Laevocardia,code,Q24,376,False,0.81,False,,(Q24.1) Laevocardia
+Q24.2,Cor triatriatum,code,Q24,376,False,0.886,False,,(Q24.2) Cor triatriatum
+Q24.3,Pulmonary infundibular stenosis,code,Q24,376,False,0.917,False,,(Q24.3) Pulmonary infundibular stenosis
+Q24.4,Congenital subaortic stenosis,code,Q24,376,False,0.932,False,,(Q24.4) Congenital subaortic stenosis
+Q24.5,Malformation of coronary vessels,code,Q24,376,False,0.939,False,,(Q24.5) Malformation of coronary vessels
+Q24.6,Congenital heart block,code,Q24,376,False,0.903,False,,(Q24.6) Congenital heart block
+Q24.8,Other specified congenital malformations of heart,code,Q24,376,False,0.951,False,,(Q24.8) Other specified congenital malformations of heart
+Q24.9,"Congenital malformation of heart, unspecified",code,Q24,376,False,0.914,False,,"(Q24.9) Congenital malformation of heart, unspecified"
+Q25,Congenital malformations of great arteries,category,Q20-Q28,376,False,0.935,False,,(Q25) Congenital malformations of great arteries
+Q25.0,Patent ductus arteriosus,code,Q25,376,False,0.905,False,,(Q25.0) Patent ductus arteriosus
+Q25.1,Coarctation of aorta,code,Q25,377,False,0.924,False,,(Q25.1) Coarctation of aorta
+Q25.2,Atresia of aorta,code,Q25,377,False,0.907,False,,(Q25.2) Atresia of aorta
+Q25.3,Stenosis of aorta,code,Q25,377,False,0.904,False,,(Q25.3) Stenosis of aorta
+Q25.4,Other congenital malformations of aorta Overriding aorta (EUROCAT Q25.42) Aneurysm of sinus of Valsalva (ruptured) (EUROCAT Q25.43) Double aortic arch (vascular ring of aorta),code,Q25,377,False,0.902,False,,(Q25.4) Other congenital malformations of aorta
+Q25.5,Atresia of pulmonary artery,code,Q25,377,False,0.913,False,,(Q25.5) Atresia of pulmonary artery
+Q25.6,Stenosis of pulmonary artery,code,Q25,377,False,0.921,False,,(Q25.6) Stenosis of pulmonary artery
+Q26,Congenital malformations of great veins,category,Q20-Q28,377,False,0.905,False,,(Q26) Congenital malformations of great veins
+Q26.0,Congenital stenosis of vena cava,code,Q26,377,False,0.909,False,,(Q26.0) Congenital stenosis of vena cava
+Q26.1,Persistent left superior vena cava,code,Q26,377,False,0.857,False,,(Q26.1) Persistent left superior vena cava
+Q26.2,Total anomalous pulmonary venous connection,code,Q26,377,False,0.913,False,,(Q26.2) Total anomalous pulmonary venous connection
+Q26.3,Partial anomalous pulmonary venous connection,code,Q26,377,False,0.912,False,,(Q26.3) Partial anomalous pulmonary venous connection
+Q26.5,Anomalous portal venous connection,code,Q26,377,False,0.915,False,,(Q26.5) Anomalous portal venous connection
+Q26.6,Portal vein-hepatic artery fistula,code,Q26,377,False,0.917,False,,(Q26.6) Portal vein-hepatic artery fistula
+Q26.8,Other congenital malformations of great veins Scimitar syndrome,code,Q26,377,False,0.891,False,,(Q26.8) Other congenital malformations of great veins
+Q26.9,"Congenital malformation of great vein, unspecified",code,Q26,377,False,0.94,False,,"(Q26.9) Congenital malformation of great vein, unspecified"
+Q27,Other congenital malformations of peripheral vascular system,category,Q20-Q28,377,False,0.913,False,,(Q27) Other congenital malformations of peripheral vascular system
+Q27.0,Congenital absence and hypoplasia of umbilical artery,code,Q27,377,False,0.918,False,,(Q27.0) Congenital absence and hypoplasia of umbilical artery
+Q27.1,Congenital renal artery stenosis,code,Q27,377,False,0.882,False,,(Q27.1) Congenital renal artery stenosis
+Q27.2,Other congenital malformations of renal artery,code,Q27,377,False,0.92,False,,(Q27.2) Other congenital malformations of renal artery
+Q27.3,Peripheral arteriovenous malformation,code,Q27,377,False,0.953,False,,(Q27.3) Peripheral arteriovenous malformation
+Q27.4,Congenital phlebectasia system,code,Q27,377,False,0.856,False,,(Q27.4) Congenital phlebectasia
+Q27.9,"Congenital malformation of peripheral vascular system, unspecified",code,Q27,377,False,0.905,False,,"(Q27.9) Congenital malformation of peripheral vascular system,"
+Q28,Other congenital malformations of circulatory system,category,Q20-Q28,377,False,0.934,False,,(Q28) Other congenital malformations of circulatory system
+Q28.8,Other specified congenital malformations of circulatory system Abnormalities of Heart Beat (R0O) Abnormalities of heart beat,code,Q28,378,False,0.92,False,,(Q28.8) Other specified congenital malformations of circulatory system
+R00.0,"Tachycardia, unspecified",code,R00,378,False,0.937,True,parent category not seen,"(R00.0) Tachycardia, unspecified"
+R00.1,"Bradycardia, unspecified",code,R00,378,False,0.937,True,parent category not seen,"(R00.1) Bradycardia, unspecified"
+R00.2,Palpitations,code,R00,378,False,0.894,True,parent category not seen,(R00.2) Palpitations
+R00.8,Other abnormalities of heart beat,code,R00,378,False,0.905,True,parent category not seen,(R00.8) Other abnormalities of heart beat
+R00.9,Unspecified abnormalities of heart beat Cardiac Murmurs and other Cardiac Sounds,code,R00,378,False,0.909,True,parent category not seen,(R00.9) Unspecified abnormalities of heart beat
+R01,Cardiac murmurs and other cardiac sounds,category,Q20-Q28,378,False,0.932,True,category outside block range,(R01) Cardiac murmurs and other cardiac sounds
+R01.0,Benign and innocent cardiac murmur,code,R01,378,False,0.921,False,,(R01.0) Benign and innocent cardiac murmur
+R01.1,"Cardiac murmur, unspecified",code,R01,378,False,0.91,False,,"(R01.1) Cardiac murmur, unspecified"
+R01.2,"Other cardiac sounds Abnormal blood-pressure reading, without diagnosis",code,R01,378,False,0.912,False,,(R01.2) Other cardiac sounds
+R03,"Abnormal blood-pressure reading, without diagnosis",category,Q20-Q28,378,False,0.934,True,category outside block range,"(R03) Abnormal blood-pressure reading, without diagnosis"
+R03.0,"Elevated blood-pressure reading, without diagnosis of hypertension",code,R03,378,False,0.846,False,,"(R03.0) Elevated blood-pressure reading, without diagnosis of"
+R03.1,Nonspecific low blood-pressure reading,code,R03,378,False,0.917,False,,(R03.1) Nonspecific low blood-pressure reading
