@@ -282,8 +282,25 @@ def _format_item(x):
         return ' '.join(str(v) for v in x.values() if v)
     return str(x)
 
+def _cell_value(val):
+    if val is None:
+        return ""
+    if isinstance(val, list):
+        formatted_items = []
+        for item in val:
+            if item is not None and item != "":
+                text = _format_item(item)
+                if text.strip():
+                    formatted_items.append(text.strip())
+                # formatted_items.append(text)
+        return " | ".join(formatted_items)
+    return _format_item(val)
 
-def _flatten(df):
+
+
+
+
+def  _flatten(df):
     """Join list columns with ' | ', formatting dict items readably (CSV-safe)."""
     for col in df.columns:
         if df[col].apply(lambda x: isinstance(x, list)).any():

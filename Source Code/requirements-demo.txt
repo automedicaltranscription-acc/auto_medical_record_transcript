@@ -11,3 +11,4 @@ PyJWT
 bcrypt
 fhir.resources>=8.0.0
 httpx
+openpyxl

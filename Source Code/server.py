@@ -10,14 +10,15 @@ import bcrypt
 import jwt
 import pandas as pd
 from fastapi import FastAPI, Request, Depends, HTTPException
-from fastapi.responses import JSONResponse, PlainTextResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from dotenv import load_dotenv
+from openpyxl import Workbook
 
 # SOAP extraction lives in soap_extractor.py (no torch/whisper), so it imports cleanly
 # on lightweight Vercel/Render deployments as well as locally.
-from soap_extractor import diarize_and_extract_soap_from_text, _flatten
+from soap_extractor import diarize_and_extract_soap_from_text, _flatten, _format_item, _cell_value 
 
 # ─────────────────────────────────────────────
 #  Configuration
@@ -168,6 +169,13 @@ class AnalyzeRequest(BaseModel):
 class CSVRequest(BaseModel):
     soap_data: dict
 
+class ExcelExportRequest(BaseModel):
+    soap_data: dict
+    raw_transcript: str | None = ""
+    doctor_notes: str | None = ""
+    icd10: dict | None = None
+    source_name: str | None = "live_recording"
+
 
 # ─────────────────────────────────────────────
 #  Auth routes
@@ -300,6 +308,173 @@ async def download_csv(request: CSVRequest, _user: dict = Depends(get_current_us
 
     return PlainTextResponse(content=output.getvalue(), media_type="text/csv")
 
+
+#New feature code by hand. Move from csv to xlsx as output file
+@app.post ("/api/download_excel")
+def download_excel(request: ExcelExportRequest, _user:dict = Depends(get_current_user)):
+    
+    wb = Workbook()
+    ws_soap = wb.active
+    ws_soap.title = "SOAP_Report" #makes 1st page (soap report)
+
+    ws_dialogue = wb.create_sheet(title="Consultation_Dialogue") #makes 2nd page (consulation dialogue)
+    ws_coding = wb.create_sheet(title="Terminology_Coding") #makes 3rd page (icd 10 code result)
+
+    #Sheet 1
+    ws_soap.append(["Section", "Field", "Value"])
+
+    source_name = (request.source_name or "live_recording").strip() or "live_recording"
+    ws_soap.append(["Metadata", "source_name", source_name])
+    ws_soap.append(["Metadata", "saved_at", datetime.now(timezone.utc).isoformat(timespec="seconds")])
+    ws_soap.append(["Metadata", "doctor_notes", _cell_value(request.doctor_notes or "").strip()])
+
+    soap_dict = request.soap_data
+
+    subj = soap_dict.get("subjective") or {} #what does this output? maybe {chief_complaint: "blablabla", hpi_narrative: "blablabla"} ?
+    obj = soap_dict.get("objective") or {}
+    asmt = soap_dict.get("assessment") or {}
+    plan = soap_dict.get("plan") or {}
+
+    sections = [
+        ("Overview", soap_dict, [
+            "summary",
+            "encounter_type",
+            "extraction_confidence",
+            "additional_notes",
+        ]),
+        ("Subjective", subj, [
+            "chief_complaint",
+            "hpi_narrative",
+            "symptoms",
+            "pertinent_negatives",
+            "symptom_onset",
+            "medical_history",
+            "current_medications",
+            "allergies",
+        ]),
+        ("Objective", obj, [
+            "vital_signs",
+            "physical_exam_findings",
+            "lab_and_ancillary_results",
+        ]),
+        ("Assessment", asmt, [
+            "diagnosis",
+            "differential_diagnosis",
+            "clinical_reasoning",
+        ]),
+        ("Plan", plan, [
+            "prescribed_medications",
+            "treatment_plan",
+            "investigations_ordered",
+            "referrals",
+            "follow_up",
+        ]),
+    ]
+
+    for section_title, section_dict, fields in sections:
+        for field in fields:
+            raw_value = section_dict.get(field)
+            ws_soap.append([section_title, field, _cell_value(raw_value)])
+
+    #Sheet 2
+    ws_dialogue.append(["Turn", "Speaker", "Start_Sec", "End_Sec", "Text"])
+    segments = soap_dict.get("diarized_segments") or []
+
+    if segments:
+        for i, segment in enumerate(segments, start=1):
+            turn = i
+            speaker = segment.get("speaker")
+            start = segment.get("start")
+            end = segment.get("end")
+            text = segment.get("text")
+            ws_dialogue.append([turn, speaker, start, end, text])
+    elif request.raw_transcript:
+        turn = 0
+        for raw_line in request.raw_transcript.splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            turn += 1
+            speaker = "Transcript"
+            text = line
+            if ":" in line:
+                prefix, rest = line.split(":", 1)
+                p = prefix.strip().lower()
+                if p in ("doctor", "d", "dokter"):
+                    speaker, text = "Doctor", rest.strip()
+                elif p in ("patient", "p", "pasien"):
+                    speaker, text = "Patient", rest.strip()
+            ws_dialogue.append([turn, speaker, "", "", text])
+
+    #Sheet 3
+    def add_coding_row(
+        system, role, code="", display="", local_term="", status="",
+        confidence="", verified="", approved="", source="", rationale=""
+    ):
+        ws_coding.append([
+            system, role, code, display, local_term, status,
+            confidence, verified, approved, source, rationale,
+        ])
+
+    ws_coding.append(["System", "Role", "Code", "Display", "Local_Term", "Status", "Confidence", "Verified", "Approved", "Source", "Rationale"])
+
+    #Block 1
+    icd10 = request.icd10
+    if isinstance(icd10, dict) and icd10.get("code"):
+        add_coding_row(
+            system="ICD-10",
+            role="primary",
+            code=icd10.get("code") or "",
+            display=icd10.get("description") or "",
+            status=icd10.get("status") or "",
+            confidence="" if icd10.get("confidence") is None else icd10.get("confidence"),
+            verified=bool(icd10.get("verified_in_dictionary")),
+            approved=bool(icd10.get("approved")),
+            source=icd10.get("mode") or icd10.get("backend") or "",
+            rationale=icd10.get("clinical_rationale") or "",
+        )
+        #Block 2
+        for sec in icd10.get("secondary_codes") or []:
+            if not isinstance(sec, dict):
+                continue
+            sec_code = sec.get("code")
+            sec_description = sec.get("description")
+            sec_confidence = sec.get("confidence")
+            sec_verified = sec.get("verified_in_dictionary")
+            sec_rationale = sec.get("rationale")
+
+            add_coding_row(
+                system="ICD-10",
+                role="secondary",
+                code=sec_code or "",
+                display=sec_description or "",
+                confidence="" if sec_confidence is None else sec_confidence,
+                verified=bool(sec_verified),
+                rationale=sec_rationale or "",
+            )
+        
+    #Block 3
+    for finding in subj.get("clinical_findings_snomed") or []:
+        if not isinstance(finding, dict):
+            continue
+        add_coding_row(
+            system="SNOMED-CT",
+            role="finding",
+            code=finding.get("snomed_code") or "",
+            display=finding.get("display") or finding.get("term") or "",
+            local_term=finding.get("local_term") or "",
+            status=finding.get("status") or "present",
+            verified=bool(finding.get("verified")),
+            source=finding.get("source") or "",
+        )
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    return Response(
+        content=buf.getvalue(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="consultation_report.xlsx"'},
+    )
 
 # ─────────────────────────────────────────────
 #  ICD-10 Mapping, SNOMED-CT Verification & HL7 FHIR R4 Export
