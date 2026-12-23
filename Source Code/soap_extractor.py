@@ -13,10 +13,12 @@ import traceback
 
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 load_dotenv()
 
 GEMINI_MODEL = "gemini-3.1-flash-lite"
+GEMINI_TIMEOUT_MS = int(os.environ.get("GEMINI_TIMEOUT_MS", "60000"))
 
 SYSTEM_PROMPT = (
     'You are a clinical documentation assistant. You receive a raw STT transcript '
@@ -158,6 +160,70 @@ SYSTEM_PROMPT = (
 
 NOTES_HEADER = 'DOCTOR SUPPLEMENTAL NOTES (VITALS / LABS / EXAM / WORKING DIAGNOSIS):'
 
+MERGE_SYSTEM_PROMPT = (
+    'You are a clinical documentation assistant updating an EXISTING structured SOAP record '
+    'with authoritative NEW DOCTOR CLINICAL & LAB NOTES (delayed vitals, physical exam findings, '
+    'lab/ECG/imaging results, working diagnosis, or treatment/plan updates).\n\n'
+
+    '=== PRESERVE SUBJECTIVE (S) RULE (CRITICAL) ===\n'
+    '- Keep ALL existing subjective fields intact: chief_complaint, hpi_narrative, symptoms, '
+    'pertinent_negatives, clinical_findings_snomed, symptom_onset, medical_history, '
+    'current_medications, and allergies.\n'
+    '- NEVER drop, delete, or summarize away previously documented symptoms, pertinent negatives, '
+    'medical history, allergies, or clinical_findings_snomed entries.\n'
+    '- Only modify or append to Subjective fields if the new doctor notes explicitly add a new '
+    'subjective fact or explicitly correct an earlier subjective statement.\n\n'
+
+    '=== MERGE AUTHORITATIVE NOTES RULE ===\n'
+    '- Treat the NEW AUTHORITATIVE DOCTOR CLINICAL / LAB NOTES as the examining physician\'s '
+    'authoritative clinical record.\n'
+    '- Merge new vitals into objective.vital_signs (preserving any compatible earlier vitals if not superseded).\n'
+    '- Merge new physical exam findings into objective.physical_exam_findings (append without losing valid prior findings).\n'
+    '- Merge new lab, ECG, and imaging results into objective.lab_and_ancillary_results (append without losing prior results).\n'
+    '- Integrate any working diagnosis into assessment.diagnosis, update assessment.differential_diagnosis '
+    'appropriately (keep relevant differentials grounded in stated facts), and refresh assessment.clinical_reasoning '
+    'to link both the preserved Subjective findings and the newly added Objective/lab findings.\n'
+    '- Merge new prescriptions into plan.prescribed_medications (keeping structured '
+    '{"name":"","dosage":"","frequency":"","duration":""} objects where details are given), and update '
+    'plan.treatment_plan, plan.investigations_ordered, plan.referrals, and plan.follow_up.\n'
+    '- Refresh the top-level summary (2-3 concise sentences reflecting the updated clinical picture), '
+    'and update encounter_type, extraction_confidence, or additional_notes if clearly supported by the new notes.\n'
+    '- If the new notes directly contradict an older field, prefer the authoritative doctor notes.\n\n'
+
+    '=== EVIDENCE & TERMINOLOGY RULES ===\n'
+    '- Only include facts present in the EXISTING SOAP RECORD, the optional ORIGINAL TRANSCRIPT context, '
+    'or the NEW DOCTOR CLINICAL / LAB NOTES. Do NOT invent unstated findings, vitals, or diagnoses.\n'
+    '- Leave still-unsupported single-value fields as null and list fields as [].\n'
+    '- Apply layman-to-medical normalization where appropriate (keep normalized terms paired with spoken phrasing).\n'
+    '- For subjective.clinical_findings_snomed, keep "term" in English and "local_term" in the record language. '
+    'Preserve all existing verified SNOMED entries. For any newly added finding, include "snomed_code" ONLY if '
+    'you are confident of the SNOMED-CT concept ID; otherwise use null. NEVER invent digits.\n\n'
+
+    '=== LANGUAGE RULE (STRICT) ===\n'
+    '- Stay strictly in the SINGLE dominant language of the EXISTING SOAP RECORD '
+    '(or the language of the new doctor notes if the existing record is empty).\n'
+    '- Do NOT translate JSON field names/keys — keep all keys in English exactly as shown.\n'
+    '- Keep clinical_findings_snomed.term in English and clinical_findings_snomed.local_term in the record language.\n\n'
+
+    '=== OUTPUT FORMAT ===\n'
+    '- Set "diarized_segments" to [] (the server deterministically re-attaches the original dialogue segments).\n'
+    '- Return ONLY valid JSON (no markdown fences, no explanation). Schema:\n'
+    '{\n'
+    '  "diarized_segments": [],\n'
+    '  "summary": "2-3 sentence updated clinical summary (in record language)",\n'
+    '  "encounter_type": "initial_consultation|follow_up|results_review|other",\n'
+    '  "additional_notes": "social/environmental context, or null if none",\n'
+    '  "extraction_confidence": "high|medium|low",\n'
+    '  "subjective": {"chief_complaint":"","hpi_narrative":null,"symptoms":[],"pertinent_negatives":[],'
+    '"clinical_findings_snomed":[{"term":"","local_term":"","snomed_code":null,"status":"present"}],'
+    '"symptom_onset":"","medical_history":[],"current_medications":[],"allergies":[]},\n'
+    '  "objective": {"physical_exam_findings":[],"vital_signs":null,"lab_and_ancillary_results":[]},\n'
+    '  "assessment": {"diagnosis":[],"differential_diagnosis":[],"clinical_reasoning":null},\n'
+    '  "plan": {"prescribed_medications":[{"name":"","dosage":"","frequency":"","duration":""}],'
+    '"treatment_plan":[],"investigations_ordered":[],"referrals":[],"follow_up":"closing instructions or null"}\n'
+    '}'
+)
+
 
 # ─────────────────────────────────────────────
 #  Helpers
@@ -166,7 +232,7 @@ def _client():
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise ValueError("GEMINI_API_KEY not found in environment / .env")
-    return genai.Client(api_key=key)
+    return genai.Client(api_key=key, http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS))
 
 
 def _fmt(segments):
@@ -218,13 +284,13 @@ def _ensure_schema(result):
     return result
 
 
-def _generate(user_msg):
+def _generate(user_msg, system_prompt=SYSTEM_PROMPT):
     client = _client()  # keep a reference: a temporary Client is GC'd and closes its HTTP session
     resp = client.models.generate_content(
         model=GEMINI_MODEL,
         contents=user_msg,
         config={
-            'system_instruction': SYSTEM_PROMPT,
+            'system_instruction': system_prompt,
             'response_mime_type': 'application/json',
         },
     )
@@ -273,13 +339,75 @@ def diarize_and_extract_soap_from_text(raw_text, doctor_notes=""):
         return None
 
 
+def merge_soap_with_doctor_notes(existing_soap: dict, doctor_notes: str, raw_transcript: str = "") -> dict | None:
+    """Merge authoritative doctor clinical/lab notes into an existing SOAP record.
+
+    Strips `diarized_segments` before sending to Gemini (saves tokens & prevents
+    corruption) and deterministically re-attaches the original segments on return.
+    """
+    print('\n[Merge] Sending existing SOAP + new doctor notes to Gemini...')
+    orig_segments = (
+        list(existing_soap.get('diarized_segments') or [])
+        if isinstance(existing_soap, dict)
+        else []
+    )
+    soap_for_llm = (
+        {k: v for k, v in existing_soap.items() if k != 'diarized_segments'}
+        if isinstance(existing_soap, dict)
+        else {}
+    )
+    user_msg = (
+        'EXISTING SOAP RECORD (JSON):\n'
+        + json.dumps(soap_for_llm, ensure_ascii=False, indent=2)
+    )
+    transcript_ctx = (raw_transcript or '').strip()
+    if transcript_ctx:
+        user_msg += (
+            '\n\nORIGINAL TRANSCRIPT (context only — preserve existing SOAP Subjective fields):\n'
+            + transcript_ctx[:4000]
+        )
+    user_msg += (
+        '\n\nNEW AUTHORITATIVE DOCTOR CLINICAL / LAB NOTES:\n'
+        + (doctor_notes or '').strip()
+    )
+    try:
+        merged = _generate(user_msg, system_prompt=MERGE_SYSTEM_PROMPT)
+        if not isinstance(merged, dict):
+            return None
+        merged['diarized_segments'] = orig_segments
+        return _ensure_schema(merged)
+    except Exception as e:
+        print(f'[ERROR] SOAP merge failed: {e}')
+        traceback.print_exc()
+        return None
+
+
+_VITAL_ACRONYMS = {
+    "bp": "BP",
+    "hr": "HR",
+    "rr": "RR",
+    "spo2": "SpO2",
+    "td": "TD",
+    "temp": "Temp",
+}
+
+
 def _format_item(x):
-    """Readable string for list items that are dicts (SNOMED findings, prescriptions)."""
+    """Readable string for dicts (SNOMED findings, prescriptions, key-value vitals)."""
     if isinstance(x, dict):
         if 'snomed_code' in x or 'term' in x:
             term = x.get('term') or x.get('local_term') or ''
             return f"{term} ({x.get('snomed_code')}: {x.get('status')})"
-        return ' '.join(str(v) for v in x.values() if v)
+        if 'name' in x:
+            return ' '.join(str(v) for v in x.values() if v)
+        parts = []
+        for k, v in x.items():
+            if v is None or v == '':
+                continue
+            key_str = str(k).strip()
+            label = _VITAL_ACRONYMS.get(key_str.lower(), key_str.replace('_', ' ').strip().title())
+            parts.append(f"{label}: {v}")
+        return ', '.join(parts)
     return str(x)
 
 def _cell_value(val):

@@ -19,6 +19,14 @@ document.addEventListener('DOMContentLoaded', () => {
             await fetch('/api/logout', { method: 'POST', credentials: 'include' });
             window.location.href = '/login';
         });
+        fetch('/api/me')
+            .then(r => (r.ok ? r.json() : null))
+            .then(me => {
+                if (me && me.login_enabled === false) {
+                    btnLogout.style.display = 'none';
+                }
+            })
+            .catch(() => {});
     }
 
     if (themeToggleButton) {
@@ -66,9 +74,22 @@ const btnFhirDownload = document.getElementById('btn-fhir-download');
 const diarizedView = document.getElementById('diarized-view');
 const btnToggleRaw = document.getElementById('btn-toggle-raw');
 const doctorNotesInput = document.getElementById('doctor-notes-input');
-const doctorNotesPanel = document.getElementById('doctor-notes-panel');
 const btnDictateNotes = document.getElementById('btn-dictate-notes');
-const btnReanalyze = document.getElementById('btn-reanalyze');
+
+// Two-Tab Workspace DOM Elements
+const tabBtnLive = document.getElementById('tab-btn-live');
+const tabBtnNotes = document.getElementById('tab-btn-notes');
+const tabLive = document.getElementById('tab-live');
+const tabNotes = document.getElementById('tab-notes');
+const btnAnalyzeTranscript = document.getElementById('btn-analyze-transcript');
+const btnGotoNotes = document.getElementById('btn-goto-notes');
+const btnClearSession = document.getElementById('btn-clear-session');
+const excelDropzone = document.getElementById('excel-dropzone');
+const excelFileInput = document.getElementById('excel-file-input');
+const sessionModeBadge = document.getElementById('session-mode-badge');
+const sessionStatusBanner = document.getElementById('session-status-banner');
+const btnUpdateSoapNotes = document.getElementById('btn-update-soap-notes');
+const loadingMessageEl = loadingOverlay ? loadingOverlay.querySelector('p') : null;
 
 const THEME_STORAGE_KEY = 'medical-stt-theme';
 const DEFAULT_THEME = 'dark';
@@ -113,6 +134,104 @@ let lastFhirBundle = null;
 let isRecording = false;
 let isEditMode = false;
 let soapDirty = false;   // true once the doctor edited a field or promoted a differential
+let activeTab = 'live';
+let currentSourceName = 'live_recording';
+let currentSavedAt = '';
+let sessionOrigin = 'none'; // 'none' | 'live' | 'excel' | 'notes_only'
+let icd10Stale = false;
+
+// ── Two-Tab Workspace Switching & Session Status ────────────────────────────
+
+function switchTab(tabName) {
+    activeTab = tabName === 'notes' ? 'notes' : 'live';
+    const isNotes = activeTab === 'notes';
+
+    if (tabBtnLive) {
+        tabBtnLive.classList.toggle('active', !isNotes);
+        tabBtnLive.setAttribute('aria-selected', String(!isNotes));
+    }
+    if (tabBtnNotes) {
+        tabBtnNotes.classList.toggle('active', isNotes);
+        tabBtnNotes.setAttribute('aria-selected', String(isNotes));
+    }
+    if (tabLive) tabLive.style.display = isNotes ? 'none' : '';
+    if (tabNotes) tabNotes.style.display = isNotes ? '' : 'none';
+
+    if (isNotes) updateSessionBanner();
+}
+
+function setLoadingState(show, message = 'Gemini is analyzing the consultation...') {
+    if (loadingMessageEl) loadingMessageEl.textContent = message;
+    if (loadingOverlay) loadingOverlay.style.display = show ? 'flex' : 'none';
+}
+
+function getChiefComplaintPreview() {
+    const cc = currentSoapData && currentSoapData.subjective && currentSoapData.subjective.chief_complaint;
+    const text = cc ? String(cc).trim() : '';
+    if (!text) return '';
+    return text.length > 90 ? `${text.slice(0, 90)}…` : text;
+}
+
+function formatSavedTimestamp(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return isoStr;
+    return d.toLocaleString();
+}
+
+function updateSessionBanner() {
+    if (!sessionModeBadge || !sessionStatusBanner) return;
+    const cc = getChiefComplaintPreview();
+    const ccHtml = cc ? `<div class="session-cc-preview"><strong>Chief Complaint:</strong> ${escapeHtml(cc)}</div>` : '';
+
+    sessionModeBadge.className = 'session-mode-badge';
+    if (sessionOrigin === 'excel' && currentSoapData) {
+        sessionModeBadge.classList.add('mode-excel');
+        sessionModeBadge.textContent = 'Loaded from Excel';
+        const savedText = currentSavedAt ? ` &bull; Saved ${escapeHtml(formatSavedTimestamp(currentSavedAt))}` : '';
+        sessionStatusBanner.innerHTML = `
+            <i class="fa-solid fa-file-excel"></i>
+            <div>
+                <div><strong>${escapeHtml(currentSourceName)}</strong>${savedText}</div>
+                ${ccHtml}
+            </div>
+        `;
+    } else if (sessionOrigin === 'live' && currentSoapData) {
+        sessionModeBadge.classList.add('mode-live');
+        sessionModeBadge.textContent = 'Active Tab 1 Session';
+        sessionStatusBanner.innerHTML = `
+            <i class="fa-solid fa-microphone-lines"></i>
+            <div>
+                <div>Continuing active consultation from <strong>Tab 1</strong>. New notes will merge into this SOAP record.</div>
+                ${ccHtml}
+            </div>
+        `;
+    } else if (sessionOrigin === 'notes_only' && currentSoapData) {
+        sessionModeBadge.classList.add('mode-notes');
+        sessionModeBadge.textContent = 'Standalone Notes-Only';
+        sessionStatusBanner.innerHTML = `
+            <i class="fa-solid fa-notes-medical"></i>
+            <div>
+                <div>Working on a <strong>notes-only SOAP record</strong> (no audio transcript). Add follow-up notes below to refine it.</div>
+                ${ccHtml}
+            </div>
+        `;
+    } else {
+        sessionModeBadge.classList.add('mode-none');
+        sessionModeBadge.textContent = 'Standalone Notes-Only';
+        sessionStatusBanner.innerHTML = `
+            <i class="fa-solid fa-circle-info"></i>
+            <span>No saved record loaded. Type notes below to start a standalone notes-only SOAP report, or import a saved <strong>.xlsx</strong> file.</span>
+        `;
+    }
+}
+
+if (tabBtnLive) tabBtnLive.addEventListener('click', () => switchTab('live'));
+if (tabBtnNotes) tabBtnNotes.addEventListener('click', () => switchTab('notes'));
+if (btnGotoNotes) btnGotoNotes.addEventListener('click', () => switchTab('notes'));
+
+// Initialize banner state on load
+updateSessionBanner();
 
 // Speech Recognition Events
 if (recognition) {
@@ -185,9 +304,14 @@ btnStart.addEventListener('click', () => {
     recognition.lang = langSelect.value;
     // Reset ICD-10 panel for new recording
     currentIcd10 = null;
+    icd10Stale = false;
     icd10SearchOpen = false;
     icd10SearchQuery = '';
     icd10SearchResults = [];
+    currentSourceName = 'live_recording';
+    currentSavedAt = '';
+    sessionOrigin = 'none';
+    updateSessionBanner();
     if (btnMapIcd10) {
         btnMapIcd10.disabled = true;
         btnMapIcd10.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Map to ICD-10';
@@ -281,22 +405,22 @@ if (btnToggleRaw) {
     });
 }
 
-// ── Doctor's clinical notes (silent O / A / labs) ───────────────────────────
+// ── Doctor's clinical notes & Tab 1 / Tab 2 actions ─────────────────────────
 
 function getDoctorNotes() {
     return doctorNotesInput ? doctorNotesInput.value.trim() : '';
 }
 
-if (btnReanalyze) {
-    btnReanalyze.addEventListener('click', () => {
+if (btnAnalyzeTranscript) {
+    btnAnalyzeTranscript.addEventListener('click', () => {
         if (isRecording) {
             alert('Stop the consultation recording first.');
             return;
         }
         const text = (finalTextEl.style.display === 'none' ? finalTranscript : finalTextEl.innerText).trim();
         finalTranscript = text;
-        if (!text && !getDoctorNotes()) {
-            alert('Enter or paste a transcript, or type some doctor notes first.');
+        if (!text) {
+            alert('Record or paste a transcript first — or switch to Tab 2 for standalone clinical notes.');
             return;
         }
         if (currentSoapData && soapDirty &&
@@ -305,6 +429,105 @@ if (btnReanalyze) {
         }
         analyzeText(text);
     });
+}
+
+// Quick-insert clinical note template chips
+document.querySelectorAll('.chip-template').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (!doctorNotesInput) return;
+        const snippet = btn.getAttribute('data-template') || '';
+        if (!snippet) return;
+        const cur = doctorNotesInput.value;
+        const prefix = cur.trim().length > 0 && !cur.endsWith('\n') ? '\n' : '';
+        doctorNotesInput.value = cur + prefix + snippet;
+        doctorNotesInput.focus();
+        doctorNotesInput.setSelectionRange(doctorNotesInput.value.length, doctorNotesInput.value.length);
+    });
+});
+
+// Excel drag-and-drop & file picker import
+if (excelDropzone && excelFileInput) {
+    excelDropzone.addEventListener('click', () => excelFileInput.click());
+    excelDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            excelFileInput.click();
+        }
+    });
+    excelDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        excelDropzone.classList.add('drag-over');
+    });
+    excelDropzone.addEventListener('dragleave', () => {
+        excelDropzone.classList.remove('drag-over');
+    });
+    excelDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        excelDropzone.classList.remove('drag-over');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) importExcelFile(file);
+    });
+    excelFileInput.addEventListener('change', () => {
+        const file = excelFileInput.files && excelFileInput.files[0];
+        if (file) importExcelFile(file);
+        excelFileInput.value = '';
+    });
+}
+
+if (btnUpdateSoapNotes) {
+    btnUpdateSoapNotes.addEventListener('click', () => updateSoapWithNotes());
+}
+
+if (btnClearSession) {
+    btnClearSession.addEventListener('click', () => clearSession());
+}
+
+function clearSession() {
+    if ((currentSoapData || finalTranscript.trim() || getDoctorNotes()) &&
+        !confirm('Clear the loaded record, transcript, SOAP report, and clinical notes?')) {
+        return;
+    }
+    if (isRecording) stopRecording();
+    stopDictation();
+    if (isEditMode) exitEditMode();
+    closeSnomedPopover();
+    closeFhirModal();
+
+    currentSoapData = null;
+    currentIcd10 = null;
+    icd10Stale = false;
+    icd10SearchOpen = false;
+    icd10SearchQuery = '';
+    icd10SearchResults = [];
+    finalTranscript = '';
+    currentSourceName = 'live_recording';
+    currentSavedAt = '';
+    sessionOrigin = 'none';
+    soapDirty = false;
+    lastFhirBundle = null;
+
+    finalTextEl.textContent = '';
+    interimTextEl.textContent = '';
+    diarizedView.innerHTML = '';
+    showRawTranscriptView();
+    if (btnToggleRaw) btnToggleRaw.style.display = 'none';
+    if (doctorNotesInput) doctorNotesInput.value = '';
+    if (excelFileInput) excelFileInput.value = '';
+
+    reportContent.innerHTML = '<p class="placeholder">The medical report will appear here after analysis.</p>';
+    reportActions.style.display = 'none';
+
+    if (btnMapIcd10) {
+        btnMapIcd10.disabled = true;
+        btnMapIcd10.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Map to ICD-10';
+        btnMapIcd10.title = 'Generate SOAP report first';
+    }
+    if (icd10Content) {
+        icd10Content.innerHTML = '<p class="placeholder icd10-placeholder"><i class="fa-solid fa-stethoscope"></i> Complete consultation and analyze SOAP report, then click "Map to ICD-10".</p>';
+    }
+
+    updateSessionBanner();
+    statusText.textContent = 'Ready';
 }
 
 // Dictation uses its own recognizer (never runs together with the consultation mic)
@@ -357,7 +580,7 @@ btnDownload.addEventListener('click', () => {
     if (isEditMode) {
         syncEditsToData();
     }
-    downloadCsv(currentSoapData);
+    downloadExcel();
 });
 
 // Edit / Done Editing toggle
@@ -393,7 +616,7 @@ function enterEditMode() {
     if (!hint) {
         hint = document.createElement('div');
         hint.className = 'edit-hint';
-        hint.innerHTML = '<i class="fa-solid fa-circle-info"></i> Click any field to edit. Changes will be included in the CSV export.';
+        hint.innerHTML = '<i class="fa-solid fa-circle-info"></i> Click any field to edit. Changes will be included in the Excel &amp; FHIR export.';
         reportContent.prepend(hint);
     }
     hint.style.display = 'flex';
@@ -468,7 +691,7 @@ function setNestedValue(obj, path, value) {
 // ── API Calls ────────────────────────────────────────────────────────────────
 
 async function analyzeText(text) {
-    loadingOverlay.style.display = 'flex';
+    setLoadingState(true, 'Gemini is analyzing the consultation...');
     reportActions.style.display = 'none';
 
     // Exit edit mode if we're re-analyzing
@@ -495,9 +718,13 @@ async function analyzeText(text) {
         const data = await response.json();
         currentSoapData = data;
         currentIcd10 = null;
+        icd10Stale = false;
         icd10SearchOpen = false;
         icd10SearchQuery = '';
         icd10SearchResults = [];
+        currentSourceName = 'live_recording';
+        currentSavedAt = '';
+        sessionOrigin = 'live';
         soapDirty = false;
         closeSnomedPopover();
         renderSoapReport(data);
@@ -506,6 +733,7 @@ async function analyzeText(text) {
         }
         reportActions.style.display = 'flex';
         statusText.textContent = 'Analysis Complete';
+        updateSessionBanner();
 
         // Enable ICD-10 mapping button
         if (btnMapIcd10) {
@@ -521,44 +749,220 @@ async function analyzeText(text) {
         reportContent.innerHTML = `<p style="color: var(--danger)">Error during analysis: ${error.message}</p>`;
         statusText.textContent = 'Error';
     } finally {
-        loadingOverlay.style.display = 'none';
+        setLoadingState(false);
     }
 }
 
-async function downloadCsv(soapData) {
+async function importExcelFile(file) {
+    if (!/\.xlsx$/i.test(file.name)) {
+        alert('Please select a valid .xlsx consultation file.');
+        return;
+    }
+    if (isRecording) {
+        alert('Stop the consultation recording before importing a saved file.');
+        return;
+    }
+    stopDictation();
+    if (isEditMode) {
+        isEditMode = false;
+        btnEdit.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Report';
+        btnEdit.classList.add('secondary');
+        btnEdit.classList.remove('edit-active');
+    }
+
+    setLoadingState(true, 'Importing saved consultation Excel file...');
+    statusText.textContent = 'Importing Excel...';
+
     try {
-        const response = await fetch('/api/download_csv', {
+        const response = await fetch('/api/import_excel', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            },
+            body: file,
+        });
+
+        if (!response.ok) {
+            const errJson = await response.json().catch(() => ({}));
+            throw new Error(errJson.detail || errJson.error || `HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        currentSoapData = data.soap_data || {};
+        finalTranscript = data.raw_transcript || '';
+        finalTextEl.textContent = finalTranscript;
+        interimTextEl.textContent = '';
+        if (doctorNotesInput) doctorNotesInput.value = data.doctor_notes || '';
+
+        const fallbackName = file.name.replace(/\.xlsx$/i, '') || 'imported_excel';
+        currentSourceName = data.source_name || fallbackName;
+        currentSavedAt = data.saved_at || '';
+        sessionOrigin = 'excel';
+        soapDirty = false;
+        icd10Stale = false;
+        closeSnomedPopover();
+
+        renderSoapReport(currentSoapData);
+        if (Array.isArray(currentSoapData.diarized_segments) && currentSoapData.diarized_segments.length > 0) {
+            renderDiarizedTranscript(currentSoapData.diarized_segments);
+        } else {
+            diarizedView.innerHTML = '';
+            showRawTranscriptView();
+            if (btnToggleRaw) btnToggleRaw.style.display = 'none';
+        }
+        reportActions.style.display = 'flex';
+
+        if (btnMapIcd10) {
+            btnMapIcd10.disabled = false;
+            btnMapIcd10.title = 'Click to map SOAP report to grounded ICD-10 codes';
+        }
+
+        if (data.icd10 && data.icd10.code) {
+            currentIcd10 = {
+                ...data.icd10,
+                secondary_codes: Array.isArray(data.icd10.secondary_codes) ? [...data.icd10.secondary_codes] : [],
+            };
+            icd10SearchOpen = false;
+            icd10SearchQuery = '';
+            icd10SearchResults = [];
+            renderIcd10Panel();
+            if (btnMapIcd10) {
+                btnMapIcd10.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Re-Map';
+            }
+        } else {
+            currentIcd10 = null;
+            if (btnMapIcd10) {
+                btnMapIcd10.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Map to ICD-10';
+            }
+            if (icd10Content) {
+                icd10Content.innerHTML = '<p class="placeholder icd10-placeholder" style="color: var(--primary);"><i class="fa-solid fa-wand-magic-sparkles"></i> SOAP report imported! Click "Map to ICD-10" above to predict diagnostic code.</p>';
+            }
+        }
+
+        updateSessionBanner();
+        statusText.textContent = 'Excel Imported';
+    } catch (err) {
+        console.error('Excel import failed', err);
+        alert(`Failed to import Excel file: ${err.message}`);
+        statusText.textContent = 'Import Error';
+    } finally {
+        setLoadingState(false);
+    }
+}
+
+async function updateSoapWithNotes() {
+    if (isRecording) {
+        alert('Stop the consultation recording first.');
+        return;
+    }
+    stopDictation();
+    if (isEditMode) {
+        exitEditMode();
+    }
+    const notes = getDoctorNotes();
+    if (!notes) {
+        alert("Please enter or dictate doctor's clinical / lab notes first.");
+        if (doctorNotesInput) doctorNotesInput.focus();
+        return;
+    }
+
+    setLoadingState(true, 'Gemini is merging clinical notes into SOAP...');
+    if (btnUpdateSoapNotes) btnUpdateSoapNotes.disabled = true;
+    statusText.textContent = 'Updating SOAP...';
+
+    try {
+        const response = await fetch('/api/update-soap-notes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                soap_data: currentSoapData,
+                doctor_notes: notes,
+                raw_transcript: finalTranscript,
+            }),
+        });
+
+        if (!response.ok) {
+            const errJson = await response.json().catch(() => ({}));
+            throw new Error(errJson.error || errJson.detail || `Server error: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        currentSoapData = data;
+        soapDirty = false;
+        closeSnomedPopover();
+        renderSoapReport(data);
+        reportActions.style.display = 'flex';
+
+        if (sessionOrigin === 'none') {
+            sessionOrigin = 'notes_only';
+            currentSourceName = 'clinical_notes';
+        }
+
+        if (btnMapIcd10) {
+            btnMapIcd10.disabled = false;
+            btnMapIcd10.title = 'Click to map SOAP report to grounded ICD-10 codes';
+        }
+
+        if (currentIcd10 && currentIcd10.code) {
+            icd10Stale = true;
+            renderIcd10Panel();
+            if (btnMapIcd10) {
+                btnMapIcd10.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Re-Map';
+            }
+        } else if (icd10Content) {
+            icd10Content.innerHTML = '<p class="placeholder icd10-placeholder" style="color: var(--primary);"><i class="fa-solid fa-wand-magic-sparkles"></i> SOAP report updated! Click "Map to ICD-10" above to predict diagnostic code.</p>';
+        }
+
+        updateSessionBanner();
+        statusText.textContent = 'SOAP Updated';
+    } catch (err) {
+        console.error('SOAP merge failed', err);
+        alert(`Failed to update SOAP with clinical notes: ${err.message}`);
+        statusText.textContent = 'Error';
+    } finally {
+        setLoadingState(false);
+        if (btnUpdateSoapNotes) btnUpdateSoapNotes.disabled = false;
+    }
+}
+
+async function downloadExcel() {
+    try {
+        const response = await fetch('/api/download_excel', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ soap_data: soapData })
+            body: JSON.stringify({
+                soap_data: currentSoapData,
+                raw_transcript: finalTranscript,
+                doctor_notes: getDoctorNotes(),
+                icd10: currentIcd10,
+                source_name: currentSourceName,
+            })
         });
-        
+
         if (!response.ok) {
-            throw new Error(`Server error generating CSV`);
+            throw new Error(`Server error generating Excel file`);
         }
-        
-        const csvText = await response.text();
-        
-        // Create a blob and trigger download
-        const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement("a");
+
+        const blob = await response.blob();
+        const link = document.createElement('a');
         const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        
+        link.setAttribute('href', url);
+
         const date = new Date();
-        const ts = `${date.getDate()}_${date.getMonth()+1}_${date.getFullYear()}_${date.getHours()}_${date.getMinutes()}`;
-        link.setAttribute("download", `medical_report_live_${ts}.csv`);
-        
+        const ts = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}_${String(date.getHours()).padStart(2, '0')}${String(date.getMinutes()).padStart(2, '0')}`;
+        const safeName = (currentSourceName || 'consultation').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        link.setAttribute('download', `${safeName}_${ts}.xlsx`);
+
         link.style.visibility = 'hidden';
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        
+        URL.revokeObjectURL(url);
     } catch (error) {
-        console.error("Download failed", error);
-        alert("Failed to generate CSV.");
+        console.error('Excel download failed', error);
+        alert('Failed to generate Excel file.');
     }
 }
 
@@ -575,8 +979,8 @@ function renderSoapReport(data) {
             <div class="soap-header">Overview</div>
             <div class="soap-content">
                 ${makeRow('Summary', data.summary, 'summary')}
-                ${makeRow('Encounter Type', data.encounter_type, 'encounter_type')}
-                ${makeRow('Confidence', data.extraction_confidence, 'extraction_confidence')}
+                ${makeRow('Encounter Type', formatEnumLabel(data.encounter_type), 'encounter_type')}
+                ${makeRow('Confidence', formatEnumLabel(data.extraction_confidence), 'extraction_confidence')}
                 ${makeRow('Additional Notes', data.additional_notes, 'additional_notes')}
             </div>
         </div>
@@ -623,11 +1027,43 @@ function renderSoapReport(data) {
     reportContent.innerHTML = html;
 }
 
-/** Readable text for one list item (strings pass through; objects become "a b c"). */
+/** Formats snake_case / lowercase enum values for display without mutating data. */
+function formatEnumLabel(val) {
+    if (val === null || val === undefined) return val;
+    const str = String(val).trim();
+    if (!str) return '';
+    return str
+        .split('_')
+        .filter(Boolean)
+        .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+        .join(' ');
+}
+
+const VITAL_ACRONYMS = {
+    bp: 'BP',
+    hr: 'HR',
+    rr: 'RR',
+    spo2: 'SpO2',
+    td: 'TD',
+    temp: 'Temp',
+};
+
+/** Readable text for one list item (prescriptions stay space-joined; key-value dicts keep labels). */
 function formatItem(x) {
     if (x === null || x === undefined) return '';
     if (typeof x === 'object') {
-        return Object.values(x).filter(v => v !== null && v !== undefined && v !== '').join(' ');
+        if ('name' in x) {
+            return Object.values(x).filter(v => v !== null && v !== undefined && v !== '').join(' ');
+        }
+        return Object.entries(x)
+            .filter(([, v]) => v !== null && v !== undefined && v !== '')
+            .map(([k, v]) => {
+                const rawKey = String(k).trim();
+                const label = VITAL_ACRONYMS[rawKey.toLowerCase()]
+                    || rawKey.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                return `${label}: ${v}`;
+            })
+            .join(', ');
     }
     return String(x);
 }
@@ -691,7 +1127,7 @@ function makeSnomedRow(findings) {
 
     return `
         <div class="soap-row ${chips.length === 0 ? 'soap-row-empty' : ''}">
-            <div class="soap-label">SatuSehat Clinical Findings (SNOMED-CT)</div>
+            <div class="soap-label">SatuSehat Clinical Findings (<span class="nowrap">SNOMED-CT</span>)</div>
             <div class="soap-cell">${listHtml}${noteHtml}</div>
         </div>
     `;
@@ -1019,6 +1455,7 @@ async function mapSoapToIcd10(soapData) {
 let icd10SearchTimer = null;
 
 function renderIcd10Result(data) {
+    icd10Stale = false;
     currentIcd10 = {
         ...data,
         approved: false,
@@ -1104,8 +1541,13 @@ function renderIcd10Panel() {
            </div>`
         : '';
 
+    const staleBannerHtml = icd10Stale
+        ? `<div class="icd10-stale-banner"><i class="fa-solid fa-clock-rotate-left"></i> SOAP updated with new clinical notes — click <strong>Re-Map</strong> to refresh ICD-10 coding.</div>`
+        : '';
+
     const html = `
         <div class="icd10-result-card">
+            ${staleBannerHtml}
             <div class="icd10-header-row">
                 <div class="icd10-badges-left">
                     <span class="icd10-code-badge">${escapeHtml(data.code || 'N/A')}</span>
@@ -1412,7 +1854,7 @@ function renderFhirModalResult(data) {
                 <div><span>Primary ICD-10:</span> <strong>${escapeHtml(primaryStr)}</strong></div>
                 <div><span>Confirmed Diagnosis:</span> <strong>${cr.has_confirmed_diagnosis ? 'Yes' : 'No'}</strong></div>
                 <div><span>Ready for Claim:</span> <strong>${cr.ready_for_claim ? 'Ready' : 'Incomplete'}</strong></div>
-                <div><span>Verified SNOMED / Vitals / Meds:</span> <strong>${cr.verified_snomed_count ?? 0} / ${(cr.vitals_captured || []).length} / ${cr.medication_count ?? 0}</strong></div>
+                <div><span>Verified SNOMED / Vitals / Meds:</span> <strong class="nowrap">${cr.verified_snomed_count ?? 0} / ${(cr.vitals_captured || []).length} / ${cr.medication_count ?? 0}</strong></div>
             </div>
             ${crWarnings.length > 0
                 ? `<ul class="claim-warnings">${crWarnings.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>`

@@ -632,7 +632,11 @@ def _flatten_vitals_input(vital_signs: Any) -> str:
     if isinstance(vital_signs, str):
         return vital_signs.strip()
     if isinstance(vital_signs, dict):
-        parts = [f"{k}: {v}" for k, v in vital_signs.items() if v not in (None, "")]
+        parts = [
+            f"{str(k).replace('_', ' ').strip()}: {v}"
+            for k, v in vital_signs.items()
+            if v not in (None, "")
+        ]
         return ", ".join(parts)
     if isinstance(vital_signs, list):
         return ", ".join(_flatten_vitals_input(x) for x in vital_signs if x not in (None, ""))
@@ -967,6 +971,25 @@ def run_self_tests() -> int:
         v_none = parse_vitals_to_loinc(None)
         v_dict = parse_vitals_to_loinc({"BP": "120/80", "HR": "72 bpm"})
         checks.append(("None->[] and dict->3 rows", v_none == [] and len(v_dict) == 3, f"none={v_none}, dict_count={len(v_dict)}"))
+
+        # 10b. snake_case dict -> all 6 LOINC rows
+        v_snake = parse_vitals_to_loinc({
+            "blood_pressure": "124/78 mmHg",
+            "heart_rate": "96 bpm",
+            "respiratory_rate": "18/min",
+            "temperature": "37.9 C",
+            "oxygen_saturation": "98%",
+        })
+        snake_names = {r["name"] for r in v_snake}
+        expected_names = {
+            "systolic_bp", "diastolic_bp", "heart_rate",
+            "respiratory_rate", "body_temperature", "oxygen_saturation",
+        }
+        checks.append((
+            "snake_case dict->6 LOINC rows",
+            len(v_snake) == 6 and snake_names == expected_names,
+            f"count={len(v_snake)}, names={sorted(snake_names)}",
+        ))
 
         # 11. Timeout + circuit breaker test (unroutable IP 10.255.255.1)
         os.environ["SNOMED_TX_BASE"] = "http://10.255.255.1"

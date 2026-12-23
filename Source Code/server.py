@@ -1,3 +1,4 @@
+from typing_extensions import Type
 import json, os, io, sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -14,11 +15,18 @@ from fastapi.responses import JSONResponse, PlainTextResponse, HTMLResponse, Red
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from dotenv import load_dotenv
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
 # SOAP extraction lives in soap_extractor.py (no torch/whisper), so it imports cleanly
 # on lightweight Vercel/Render deployments as well as locally.
-from soap_extractor import diarize_and_extract_soap_from_text, _flatten, _format_item, _cell_value 
+from soap_extractor import (
+    diarize_and_extract_soap_from_text,
+    merge_soap_with_doctor_notes,
+    _flatten,
+    _format_item,
+    _cell_value,
+    _ensure_schema,
+)
 
 # ─────────────────────────────────────────────
 #  Configuration
@@ -175,6 +183,12 @@ class ExcelExportRequest(BaseModel):
     doctor_notes: str | None = ""
     icd10: dict | None = None
     source_name: str | None = "live_recording"
+
+
+class UpdateSoapNotesRequest(BaseModel):
+    soap_data: dict | None = None
+    doctor_notes: str = ""
+    raw_transcript: str | None = ""
 
 
 # ─────────────────────────────────────────────
@@ -609,11 +623,291 @@ async def api_build_fhir(
 
 
 # ─────────────────────────────────────────────
+#  Feature 2: 3-Sheet Excel Consultation Import
+# ─────────────────────────────────────────────
+_SOAP_LIST_FIELDS = {
+    "symptoms",
+    "pertinent_negatives",
+    "medical_history",
+    "current_medications",
+    "allergies",
+    "physical_exam_findings",
+    "lab_and_ancillary_results",
+    "diagnosis",
+    "differential_diagnosis",
+    "prescribed_medications",
+    "treatment_plan",
+    "investigations_ordered",
+    "referrals",
+}
+
+
+def _to_bool(val) -> bool:
+    """Convert an Excel cell value (bool, str, int, None) to bool."""
+    if isinstance(val, bool):
+        return val
+    if val is None:
+        return False
+    if isinstance(val, (int, float)):
+        return val != 0
+    return str(val).strip().lower() in ("true", "yes", "1")
+
+
+def _to_float_or_none(val) -> float | None:
+    """Convert an Excel cell value (int, float, numeric str) to float, or None if blank/invalid."""
+    if val is None or isinstance(val, bool) or (isinstance(val, str) and val.strip() == ""):
+        return None
+    try:
+        return float(val)
+    except (ValueError, TypeError):
+        return None
+
+# Part B — Parse Sheet 1: SOAP_Report
+def _parse_soap_sheet(ws) -> tuple[dict, dict]:
+    metadata = {"source_name": "", "saved_at": "", "doctor_notes": ""}
+    soap_data = {"subjective": {}, "objective": {}, "assessment": {}, "plan": {}}
+
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        if not row or len(row) < 2 or row[0] is None or row[1] is None:
+            continue
+        section = str(row[0]).strip()
+        field = str(row[1]).strip()
+        if not section or not field:
+            continue
+
+        raw_val = row[2] if len(row) > 2 else None
+        val_str = "" if raw_val is None else str(raw_val).strip()
+
+        if section == "Metadata":
+            metadata[field] = val_str
+        elif section == "Overview":
+            soap_data[field] = val_str if val_str else None
+        elif section.lower() in ("subjective", "objective", "assessment", "plan"):
+            sec_key = section.lower()
+            if field in _SOAP_LIST_FIELDS:
+                soap_data[sec_key][field] = (
+                    [p.strip() for p in val_str.split(" | ") if p.strip()]
+                    if val_str
+                    else []
+                )
+            else:
+                soap_data[sec_key][field] = val_str if val_str else None
+
+    return metadata, soap_data
+
+
+# Part C — Parse Sheet 2: Consultation_Dialogue
+def _parse_dialogue_sheet(ws) -> tuple[list[dict], str]:
+    segments: list[dict] = []
+    transcript_lines: list[str] = []
+
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        if not row:
+            continue
+        padded = list(row) + [None] * max(0, 5 - len(row))
+        turn, speaker, start, end, text = padded[:5]
+        if text is None or not str(text).strip():
+            continue
+
+        speaker_str = "" if speaker is None else str(speaker).strip()
+        text_str = str(text).strip()
+        start_val = _to_float_or_none(start)
+        end_val = _to_float_or_none(end)
+
+        if isinstance(turn, (int, float)):
+            seg_id = int(turn)
+        elif turn is not None and str(turn).strip().isdigit():
+            seg_id = int(str(turn).strip())
+        else:
+            seg_id = len(segments) + 1
+
+        segments.append({
+            "id": seg_id,
+            "speaker": speaker_str or "Transcript",
+            "start": start_val if start_val is not None else 0.0,
+            "end": end_val if end_val is not None else 0.0,
+            "text": text_str,
+        })
+
+        if speaker_str and speaker_str.lower() != "transcript":
+            transcript_lines.append(f"{speaker_str}: {text_str}")
+        else:
+            transcript_lines.append(text_str)
+
+    return segments, "\n".join(transcript_lines)
+
+
+# Part D — Parse Sheet 3: Terminology_Coding
+def _parse_coding_sheet(ws) -> tuple[dict | None, list[dict]]:
+    icd10: dict | None = None
+    secondary_codes: list[dict] = []
+    snomed_findings: list[dict] = []
+
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        if not row:
+            continue
+        padded = list(row) + [None] * max(0, 11 - len(row))
+        (
+            system, role, code, display, local_term, status,
+            confidence, verified, approved, source, rationale,
+        ) = padded[:11]
+
+        sys_name = str(system or "").strip().upper()
+        role_name = str(role or "").strip().lower()
+        code_str = str(code or "").strip()
+        display_str = str(display or "").strip()
+        local_term_str = str(local_term or "").strip()
+        status_str = str(status or "").strip()
+        source_str = str(source or "").strip()
+        rationale_str = str(rationale or "").strip()
+
+        if sys_name == "ICD-10" and role_name == "primary" and code_str:
+            icd10 = {
+                "code": code_str,
+                "description": display_str,
+                "status": status_str or "FLAG_FOR_REVIEW",
+                "confidence": _to_float_or_none(confidence),
+                "verified_in_dictionary": _to_bool(verified),
+                "approved": _to_bool(approved),
+                "mode": source_str or "IMPORTED",
+                "clinical_rationale": rationale_str or None,
+                "secondary_codes": [],
+            }
+        elif sys_name == "ICD-10" and role_name == "secondary" and code_str:
+            secondary_codes.append({
+                "code": code_str,
+                "description": display_str,
+                "confidence": _to_float_or_none(confidence),
+                "verified_in_dictionary": _to_bool(verified),
+                "rationale": rationale_str or "",
+            })
+        elif (
+            sys_name == "SNOMED-CT"
+            and role_name == "finding"
+            and (code_str or display_str or local_term_str)
+        ):
+            label = display_str or local_term_str
+            snomed_findings.append({
+                "snomed_code": code_str or None,
+                "display": label,
+                "term": label,
+                "local_term": local_term_str,
+                "status": (status_str or "present").lower(),
+                "verified": _to_bool(verified),
+                "source": source_str or "",
+            })
+
+    if icd10 is not None:
+        icd10["secondary_codes"] = secondary_codes
+
+    return icd10, snomed_findings
+
+
+# Part A — Route Shell & Re-Verification
+@app.post("/api/import_excel")
+async def import_excel(request: Request, _user: dict = Depends(get_current_user)):
+    """Import a 3-sheet .xlsx consultation record created by /api/download_excel."""
+    # 1. Read & validate workbook
+    raw_bytes = await request.body()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Empty file uploaded")
+
+    try:
+        wb = load_workbook(io.BytesIO(raw_bytes), data_only=True)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid xlsx file")
+
+    if "SOAP_Report" not in wb.sheetnames:
+        raise HTTPException(status_code=400, detail="Missing 'SOAP_Report' sheet in workbook.")
+
+    # 2. Parse sheets
+    metadata, soap_data = _parse_soap_sheet(wb["SOAP_Report"])
+
+    if "Consultation_Dialogue" in wb.sheetnames:
+        segments, raw_transcript = _parse_dialogue_sheet(wb["Consultation_Dialogue"])
+        soap_data["diarized_segments"] = segments
+    else:
+        raw_transcript = ""
+
+    if "Terminology_Coding" in wb.sheetnames:
+        icd10, snomed_findings = _parse_coding_sheet(wb["Terminology_Coding"])
+    else:
+        icd10, snomed_findings = None, []
+
+    # 3. Normalize & re-verify
+    soap_data = _ensure_schema(soap_data)
+    try:
+        soap_data["subjective"]["clinical_findings_snomed"] = verify_findings(snomed_findings)
+    except Exception as e:
+        print(f"[Import Excel] SNOMED verification skipped ({e})")
+        soap_data["subjective"]["clinical_findings_snomed"] = snomed_findings
+
+    if icd10 is not None:
+        icd10["verified_in_dictionary"] = is_valid_icd10(icd10["code"])
+        for sec in icd10["secondary_codes"]:
+            sec["verified_in_dictionary"] = is_valid_icd10(sec["code"])
+
+    return {
+        "format": "excel_v1",
+        "source_name": metadata.get("source_name") or "imported_excel",
+        "saved_at": metadata.get("saved_at") or "",
+        "doctor_notes": metadata.get("doctor_notes") or "",
+        "raw_transcript": raw_transcript,
+        "soap_data": soap_data,
+        "icd10": icd10,
+    }
+
+
+# ─────────────────────────────────────────────
+#  Feature 3: Incremental SOAP Merge (Doctor Notes / Lab Follow-Up)
+# ─────────────────────────────────────────────
+@app.post("/api/update-soap-notes")
+async def update_soap_notes(
+    request: UpdateSoapNotesRequest,
+    _user: dict = Depends(get_current_user),
+):
+    """Merge authoritative doctor clinical/lab notes into an existing SOAP record,
+    or extract a standalone SOAP record when soap_data is omitted/empty.
+    """
+    notes = (request.doctor_notes or "").strip()
+    if not notes:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "Doctor clinical notes cannot be empty."},
+        )
+
+    if isinstance(request.soap_data, dict) and request.soap_data:
+        result = merge_soap_with_doctor_notes(
+            request.soap_data,
+            notes,
+            raw_transcript=request.raw_transcript or "",
+        )
+    else:
+        result = diarize_and_extract_soap_from_text("", doctor_notes=notes)
+
+    if result is None:
+        return JSONResponse(
+            status_code=500,
+            content={"error": "Failed to update SOAP report with clinical notes."},
+        )
+
+    try:
+        subj = result.get("subjective")
+        if isinstance(subj, dict):
+            raw_snomed = subj.get("clinical_findings_snomed") or []
+            subj["clinical_findings_snomed"] = verify_findings(raw_snomed)
+    except Exception as _se:
+        print(f"[SNOMED] Verification skipped after notes merge: {_se}")
+
+    return result
+
+
+# ─────────────────────────────────────────────
 #  API: return current user info (for the frontend)
 # ─────────────────────────────────────────────
 @app.get("/api/me")
 async def me(user: dict = Depends(get_current_user)):
-    return {"username": user["sub"], "role": user["role"]}
+    return {"username": user["sub"], "role": user["role"], "login_enabled": ENABLE_LOGIN}
 
 
 if __name__ == "__main__":
