@@ -8,7 +8,9 @@ Vercel / Render demo deployments as well as in the local Whisper pipeline.
 Both `server.py` and `stt_pipeline.py` import from here.
 """
 import json
+import math
 import os
+import re
 import traceback
 
 from dotenv import load_dotenv
@@ -17,8 +19,49 @@ from google.genai import types
 
 load_dotenv()
 
-GEMINI_MODEL = "gemini-3.1-flash-lite"
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen").strip() or "gemini-4-hydrogen"
 GEMINI_TIMEOUT_MS = int(os.environ.get("GEMINI_TIMEOUT_MS", "60000"))
+
+
+class GeminiQuotaError(RuntimeError):
+    """Raised when the Gemini API returns a rate limit or quota exhaustion error."""
+
+    def __init__(
+        self,
+        message: str,
+        model: str = GEMINI_MODEL,
+        retry_after_seconds: int | None = None,
+        raw_message: str = "",
+    ):
+        super().__init__(message)
+        self.model = model
+        self.retry_after_seconds = retry_after_seconds
+        self.raw_message = raw_message or message
+
+
+def is_quota_error(exc: Exception) -> bool:
+    """Return True if an exception indicates HTTP 429 / quota / rate-limit exhaustion."""
+    if isinstance(exc, GeminiQuotaError):
+        return True
+    if getattr(exc, "code", None) == 429 or getattr(exc, "status_code", None) == 429:
+        return True
+    if str(getattr(exc, "status", "")).upper() == "RESOURCE_EXHAUSTED":
+        return True
+    msg = str(exc).lower()
+    markers = ("429", "resource_exhausted", "quota exceeded", "rate limit", "too many requests")
+    return any(m in msg for m in markers)
+
+
+def extract_retry_after_seconds(exc: Exception) -> int | None:
+    """Best-effort parse of a retry delay in seconds from a Gemini API error string."""
+    msg = str(exc)
+    m = re.search(r"retry\s+in\s+(\d+(?:\.\d+)?)\s*s", msg, flags=re.IGNORECASE)
+    if m:
+        return max(1, math.ceil(float(m.group(1))))
+    m = re.search(r"""retryDelay['":\s]+(\d+(?:\.\d+)?)s""", msg, flags=re.IGNORECASE)
+    if m:
+        return max(1, math.ceil(float(m.group(1))))
+    return None
 
 SYSTEM_PROMPT = (
     'You are a clinical documentation assistant. You receive a raw STT transcript '
@@ -286,14 +329,24 @@ def _ensure_schema(result):
 
 def _generate(user_msg, system_prompt=SYSTEM_PROMPT):
     client = _client()  # keep a reference: a temporary Client is GC'd and closes its HTTP session
-    resp = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=user_msg,
-        config={
-            'system_instruction': system_prompt,
-            'response_mime_type': 'application/json',
-        },
-    )
+    try:
+        resp = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=user_msg,
+            config={
+                'system_instruction': system_prompt,
+                'response_mime_type': 'application/json',
+            },
+        )
+    except Exception as exc:
+        if is_quota_error(exc):
+            raise GeminiQuotaError(
+                f"Gemini rate limit or quota exceeded for {GEMINI_MODEL}.",
+                model=GEMINI_MODEL,
+                retry_after_seconds=extract_retry_after_seconds(exc),
+                raw_message=str(exc),
+            ) from exc
+        raise
     raw = (resp.text or '').strip()
     print(f'  RAW (first 200 chars): {raw[:200]}')
     return _ensure_schema(_parse_json(raw))
@@ -314,6 +367,8 @@ def diarize_and_extract_soap(segments, doctor_notes=""):
                 + _fmt(segments) + _notes_block(doctor_notes))
     try:
         return _generate(user_msg)
+    except GeminiQuotaError:
+        raise
     except Exception as e:
         print(f'[ERROR] {e}')
         traceback.print_exc()
@@ -333,6 +388,8 @@ def diarize_and_extract_soap_from_text(raw_text, doctor_notes=""):
     user_msg += _notes_block(doctor_notes)
     try:
         return _generate(user_msg)
+    except GeminiQuotaError:
+        raise
     except Exception as e:
         print(f'[ERROR] {e}')
         traceback.print_exc()
@@ -376,6 +433,8 @@ def merge_soap_with_doctor_notes(existing_soap: dict, doctor_notes: str, raw_tra
             return None
         merged['diarized_segments'] = orig_segments
         return _ensure_schema(merged)
+    except GeminiQuotaError:
+        raise
     except Exception as e:
         print(f'[ERROR] SOAP merge failed: {e}')
         traceback.print_exc()

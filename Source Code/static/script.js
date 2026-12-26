@@ -66,29 +66,42 @@ const reportActions = document.getElementById('report-actions');
 const btnMapIcd10 = document.getElementById('btn-map-icd10');
 const icd10Loading = document.getElementById('icd10-loading');
 const icd10Content = document.getElementById('icd10-content');
-const fhirModal = document.getElementById('fhir-modal');
-const fhirModalClose = document.getElementById('fhir-modal-close');
-const fhirModalBody = document.getElementById('fhir-modal-body');
-const btnFhirCopy = document.getElementById('btn-fhir-copy');
-const btnFhirDownload = document.getElementById('btn-fhir-download');
+const quotaModal = document.getElementById('quota-modal');
+const quotaModalClose = document.getElementById('quota-modal-close');
+const btnQuotaDismiss = document.getElementById('btn-quota-dismiss');
+const quotaModalMessage = document.getElementById('quota-modal-message');
+const quotaModalDetail = document.getElementById('quota-modal-detail');
 const diarizedView = document.getElementById('diarized-view');
 const btnToggleRaw = document.getElementById('btn-toggle-raw');
 const doctorNotesInput = document.getElementById('doctor-notes-input');
 const btnDictateNotes = document.getElementById('btn-dictate-notes');
 
-// Two-Tab Workspace DOM Elements
+// Three-Tab Workspace DOM Elements
 const tabBtnLive = document.getElementById('tab-btn-live');
 const tabBtnNotes = document.getElementById('tab-btn-notes');
+const tabBtnFhir = document.getElementById('tab-btn-fhir');
 const tabLive = document.getElementById('tab-live');
 const tabNotes = document.getElementById('tab-notes');
+const tabFhir = document.getElementById('tab-fhir');
 const btnAnalyzeTranscript = document.getElementById('btn-analyze-transcript');
 const btnGotoNotes = document.getElementById('btn-goto-notes');
+const btnGotoFhir = document.getElementById('btn-goto-fhir');
 const btnClearSession = document.getElementById('btn-clear-session');
 const excelDropzone = document.getElementById('excel-dropzone');
 const excelFileInput = document.getElementById('excel-file-input');
 const sessionModeBadge = document.getElementById('session-mode-badge');
 const sessionStatusBanner = document.getElementById('session-status-banner');
 const btnUpdateSoapNotes = document.getElementById('btn-update-soap-notes');
+const btnFhirImportExcel = document.getElementById('btn-fhir-import-excel');
+const btnFhirClearSession = document.getElementById('btn-fhir-clear-session');
+const fhirReadinessPill = document.getElementById('fhir-readiness-pill');
+const fhirEmptyDropzone = document.getElementById('fhir-empty-dropzone');
+const fhirChecklist = document.getElementById('fhir-checklist');
+const btnTabBuildFhir = document.getElementById('btn-tab-build-fhir');
+const btnTabFhirCopy = document.getElementById('btn-tab-fhir-copy');
+const btnTabFhirDownload = document.getElementById('btn-tab-fhir-download');
+const tabFhirOutput = document.getElementById('tab-fhir-output');
+const fhirStalePill = document.getElementById('fhir-stale-pill');
 const loadingMessageEl = loadingOverlay ? loadingOverlay.querySelector('p') : null;
 
 const THEME_STORAGE_KEY = 'medical-stt-theme';
@@ -139,25 +152,38 @@ let currentSourceName = 'live_recording';
 let currentSavedAt = '';
 let sessionOrigin = 'none'; // 'none' | 'live' | 'excel' | 'notes_only'
 let icd10Stale = false;
+let fhirOutputStale = false;
 
-// ── Two-Tab Workspace Switching & Session Status ────────────────────────────
+// ── Three-Tab Workspace Switching & Session Status ──────────────────────────
 
 function switchTab(tabName) {
-    activeTab = tabName === 'notes' ? 'notes' : 'live';
+    if (tabName === 'notes' || tabName === 'fhir') {
+        activeTab = tabName;
+    } else {
+        activeTab = 'live';
+    }
+    const isLive = activeTab === 'live';
     const isNotes = activeTab === 'notes';
+    const isFhir = activeTab === 'fhir';
 
     if (tabBtnLive) {
-        tabBtnLive.classList.toggle('active', !isNotes);
-        tabBtnLive.setAttribute('aria-selected', String(!isNotes));
+        tabBtnLive.classList.toggle('active', isLive);
+        tabBtnLive.setAttribute('aria-selected', String(isLive));
     }
     if (tabBtnNotes) {
         tabBtnNotes.classList.toggle('active', isNotes);
         tabBtnNotes.setAttribute('aria-selected', String(isNotes));
     }
-    if (tabLive) tabLive.style.display = isNotes ? 'none' : '';
+    if (tabBtnFhir) {
+        tabBtnFhir.classList.toggle('active', isFhir);
+        tabBtnFhir.setAttribute('aria-selected', String(isFhir));
+    }
+    if (tabLive) tabLive.style.display = isLive ? '' : 'none';
     if (tabNotes) tabNotes.style.display = isNotes ? '' : 'none';
+    if (tabFhir) tabFhir.style.display = isFhir ? '' : 'none';
 
     if (isNotes) updateSessionBanner();
+    if (isFhir) updateFhirChecklistUI();
 }
 
 function setLoadingState(show, message = 'Gemini is analyzing the consultation...') {
@@ -228,10 +254,13 @@ function updateSessionBanner() {
 
 if (tabBtnLive) tabBtnLive.addEventListener('click', () => switchTab('live'));
 if (tabBtnNotes) tabBtnNotes.addEventListener('click', () => switchTab('notes'));
+if (tabBtnFhir) tabBtnFhir.addEventListener('click', () => switchTab('fhir'));
 if (btnGotoNotes) btnGotoNotes.addEventListener('click', () => switchTab('notes'));
+if (btnGotoFhir) btnGotoFhir.addEventListener('click', () => switchTab('fhir'));
 
-// Initialize banner state on load
+// Initialize banner and checklist state on load
 updateSessionBanner();
+updateFhirChecklistUI();
 
 // Speech Recognition Events
 if (recognition) {
@@ -491,11 +520,11 @@ function clearSession() {
     stopDictation();
     if (isEditMode) exitEditMode();
     closeSnomedPopover();
-    closeFhirModal();
 
     currentSoapData = null;
     currentIcd10 = null;
     icd10Stale = false;
+    fhirOutputStale = false;
     icd10SearchOpen = false;
     icd10SearchQuery = '';
     icd10SearchResults = [];
@@ -525,8 +554,13 @@ function clearSession() {
     if (icd10Content) {
         icd10Content.innerHTML = '<p class="placeholder icd10-placeholder"><i class="fa-solid fa-stethoscope"></i> Complete consultation and analyze SOAP report, then click "Map to ICD-10".</p>';
     }
+    if (tabFhirOutput) {
+        tabFhirOutput.innerHTML = '<p class="placeholder">Review the checklist above, then click &ldquo;Build &amp; Validate FHIR Bundle&rdquo; to generate a SATUSEHAT-compatible record.</p>';
+    }
+    if (fhirStalePill) fhirStalePill.style.display = 'none';
 
     updateSessionBanner();
+    updateFhirChecklistUI();
     statusText.textContent = 'Ready';
 }
 
@@ -712,7 +746,16 @@ async function analyzeText(text) {
         });
         
         if (!response.ok) {
-            throw new Error(`Server error: ${response.statusText}`);
+            const errJson = await response.json().catch(() => ({}));
+            if (isQuotaLimitResponse(response, errJson)) {
+                showQuotaLimitModal(errJson, 'SOAP Analysis');
+                statusText.textContent = 'Rate Limit Reached';
+                if (!currentSoapData) {
+                    reportContent.innerHTML = '<p class="placeholder">AI model limit reached — wait and try again, or switch models in <code>.env</code>.</p>';
+                }
+                return;
+            }
+            throw new Error(errJson.error || `Server error: ${response.statusText}`);
         }
         
         const data = await response.json();
@@ -733,7 +776,14 @@ async function analyzeText(text) {
         }
         reportActions.style.display = 'flex';
         statusText.textContent = 'Analysis Complete';
+        lastFhirBundle = null;
+        fhirOutputStale = false;
+        if (fhirStalePill) fhirStalePill.style.display = 'none';
+        if (tabFhirOutput) {
+            tabFhirOutput.innerHTML = '<p class="placeholder">Review the checklist above, then click &ldquo;Build Draft FHIR Bundle&rdquo; or approve ICD-10 to finalize.</p>';
+        }
         updateSessionBanner();
+        updateFhirChecklistUI();
 
         // Enable ICD-10 mapping button
         if (btnMapIcd10) {
@@ -839,7 +889,14 @@ async function importExcelFile(file) {
             }
         }
 
+        lastFhirBundle = null;
+        fhirOutputStale = false;
+        if (fhirStalePill) fhirStalePill.style.display = 'none';
+        if (tabFhirOutput) {
+            tabFhirOutput.innerHTML = '<p class="placeholder">Excel record loaded. Review the checklist above and click &ldquo;Build &amp; Validate FHIR Bundle&rdquo;.</p>';
+        }
         updateSessionBanner();
+        updateFhirChecklistUI();
         statusText.textContent = 'Excel Imported';
     } catch (err) {
         console.error('Excel import failed', err);
@@ -883,6 +940,11 @@ async function updateSoapWithNotes() {
 
         if (!response.ok) {
             const errJson = await response.json().catch(() => ({}));
+            if (isQuotaLimitResponse(response, errJson)) {
+                showQuotaLimitModal(errJson, 'Clinical Notes Merge');
+                statusText.textContent = 'Rate Limit Reached';
+                return;
+            }
             throw new Error(errJson.error || errJson.detail || `Server error: ${response.statusText}`);
         }
 
@@ -913,7 +975,9 @@ async function updateSoapWithNotes() {
             icd10Content.innerHTML = '<p class="placeholder icd10-placeholder" style="color: var(--primary);"><i class="fa-solid fa-wand-magic-sparkles"></i> SOAP report updated! Click "Map to ICD-10" above to predict diagnostic code.</p>';
         }
 
+        markFhirOutputStale();
         updateSessionBanner();
+        updateFhirChecklistUI();
         statusText.textContent = 'SOAP Updated';
     } catch (err) {
         console.error('SOAP merge failed', err);
@@ -1158,6 +1222,8 @@ function refreshReport() {
         isEditMode = false;
         enterEditMode();
     }
+    markFhirOutputStale();
+    updateFhirChecklistUI();
 }
 
 // Event delegation inside SOAP report: promote differential OR open SNOMED chip popover
@@ -1431,6 +1497,16 @@ async function mapSoapToIcd10(soapData) {
 
         if (!response.ok) {
             const errJson = await response.json().catch(() => ({}));
+            if (isQuotaLimitResponse(response, errJson)) {
+                showQuotaLimitModal(errJson, 'ICD-10 Mapping');
+                icd10Content.innerHTML = `<p style="color: #f59e0b; text-align: center; font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> AI model limit reached. Wait and click Retry.</p>`;
+                icd10Content.style.display = 'block';
+                statusText.textContent = 'Rate Limit Reached';
+                if (btnMapIcd10) {
+                    btnMapIcd10.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Retry';
+                }
+                return;
+            }
             throw new Error(errJson.error || `Server error: ${response.statusText}`);
         }
 
@@ -1577,12 +1653,13 @@ function renderIcd10Panel() {
             <div class="icd10-footer-meta">
                 <span><i class="fa-solid fa-brain"></i> ${escapeHtml(data.mode || data.backend || 'Gemini Grounded')}</span>
                 ${data.detected_language === 'id' ? '<span title="Indonesian clinical concepts normalized to canonical English ICD-10 ontology"><i class="fa-solid fa-language"></i> ID &rarr; EN Normalized</span>' : '<span><i class="fa-solid fa-globe"></i> English</span>'}
-                <span>Threshold &ge;60%</span>
+                <span>Threshold &ge;${Math.round((data.confidence_threshold ?? 0.80) * 100)}%</span>
             </div>
         </div>
     `;
     icd10Content.innerHTML = html;
     icd10Content.style.display = 'block';
+    updateFhirChecklistUI();
 }
 
 function renderIcd10SearchResultsHtml() {
@@ -1716,85 +1793,362 @@ if (icd10Content) {
     });
 }
 
-// ── Export FHIR (SATUSEHAT) Modal ────────────────────────────────────────────
+// ── Tab 3: Final Review & FHIR Export (SATUSEHAT) ───────────────────────────
+
+function markFhirOutputStale() {
+    if (!lastFhirBundle) return;
+    fhirOutputStale = true;
+    if (fhirStalePill) fhirStalePill.style.display = 'inline-flex';
+}
+
+function hasVitalSigns(soap) {
+    const v = soap && soap.objective && soap.objective.vital_signs;
+    if (!v) return false;
+    if (Array.isArray(v)) return v.length > 0;
+    if (typeof v === 'object') return Object.values(v).some(val => val !== null && val !== undefined && String(val).trim() !== '');
+    return String(v).trim().length > 0;
+}
+
+function getIcd10ConfirmationState() {
+    if (!currentIcd10 || !currentIcd10.code) return 'missing';
+    if (icd10Stale) return 'stale';
+    const status = String(currentIcd10.status || '').trim().toUpperCase();
+    if (currentIcd10.approved || status === 'AUTO_ACCEPT' || status === 'DOCTOR_SELECTED') {
+        return 'confirmed';
+    }
+    return 'unapproved';
+}
+
+function updateFhirChecklistUI() {
+    if (!fhirChecklist) return;
+
+    const hasSoap = Boolean(currentSoapData);
+    if (fhirEmptyDropzone) fhirEmptyDropzone.style.display = hasSoap ? 'none' : '';
+
+    const icdState = getIcd10ConfirmationState();
+    const isFinalReady = hasSoap && icdState === 'confirmed';
+
+    if (fhirReadinessPill) {
+        fhirReadinessPill.className = 'session-mode-badge';
+        if (!hasSoap) {
+            fhirReadinessPill.classList.add('mode-none');
+            fhirReadinessPill.textContent = 'Waiting for SOAP';
+        } else if (isFinalReady) {
+            fhirReadinessPill.classList.add('mode-excel');
+            fhirReadinessPill.textContent = 'Ready for Final Export';
+        } else {
+            fhirReadinessPill.classList.add('mode-notes');
+            fhirReadinessPill.textContent = 'Draft Export Only';
+        }
+    }
+
+    // Build checklist rows
+    const rows = [];
+
+    // 1. SOAP Report
+    if (hasSoap) {
+        const cc = getChiefComplaintPreview();
+        const detail = cc ? `${currentSourceName} • ${cc}` : `${currentSourceName} loaded`;
+        rows.push({ cls: 'status-ok', icon: 'fa-circle-check', title: 'SOAP Report Loaded', detail });
+    } else {
+        rows.push({
+            cls: 'status-missing',
+            icon: 'fa-circle-info',
+            title: 'SOAP Report Not Loaded',
+            detail: 'Record a consultation in Tab 1, add notes in Tab 2, or drop a saved .xlsx file above.',
+        });
+    }
+
+    // 2. ICD-10 Diagnosis
+    if (!hasSoap) {
+        rows.push({
+            cls: 'status-missing',
+            icon: 'fa-circle-info',
+            title: 'ICD-10 Diagnosis',
+            detail: 'Waiting for SOAP report before diagnosis coding.',
+        });
+    } else if (icdState === 'confirmed') {
+        const desc = currentIcd10.description || 'Verified cardiology code';
+        const badgeTxt = currentIcd10.approved ? 'Approved by doctor' : (currentIcd10.status === 'DOCTOR_SELECTED' ? 'Doctor-selected' : 'High confidence (≥80%)');
+        rows.push({
+            cls: 'status-ok',
+            icon: 'fa-circle-check',
+            title: `ICD-10 Confirmed: ${currentIcd10.code}`,
+            detail: `${desc} — ${badgeTxt}`,
+        });
+    } else if (icdState === 'stale') {
+        rows.push({
+            cls: 'status-warn',
+            icon: 'fa-clock-rotate-left',
+            title: `ICD-10 Outdated (${currentIcd10.code})`,
+            detail: 'SOAP was updated with new notes. Re-map before final claim export.',
+            action: '<button type="button" class="btn secondary btn-sm fhir-check-action" data-fhir-action="remap-icd10"><i class="fa-solid fa-rotate-right"></i> Re-Map ICD-10</button>',
+        });
+    } else if (icdState === 'unapproved') {
+        const pct = typeof currentIcd10.confidence === 'number' ? `${Math.round(currentIcd10.confidence * 100)}%` : 'review needed';
+        rows.push({
+            cls: 'status-warn',
+            icon: 'fa-triangle-exclamation',
+            title: `ICD-10 Needs Approval: ${currentIcd10.code} (${pct})`,
+            detail: 'Below the 80% threshold. Approve to finalize, or export as a Draft FHIR bundle.',
+            action: '<button type="button" class="btn secondary btn-sm fhir-check-action" data-fhir-action="approve-icd10"><i class="fa-solid fa-check"></i> Approve ICD-10</button>',
+        });
+    } else {
+        rows.push({
+            cls: 'status-warn',
+            icon: 'fa-triangle-exclamation',
+            title: 'ICD-10 Not Mapped Yet',
+            detail: 'Map a diagnosis code before final claim export, or build a Draft FHIR bundle.',
+            action: '<button type="button" class="btn secondary btn-sm fhir-check-action" data-fhir-action="remap-icd10"><i class="fa-solid fa-wand-magic-sparkles"></i> Map ICD-10</button>',
+        });
+    }
+
+    // 3. SNOMED-CT Symptoms
+    const snomedList = (currentSoapData && currentSoapData.subjective && Array.isArray(currentSoapData.subjective.clinical_findings_snomed))
+        ? currentSoapData.subjective.clinical_findings_snomed
+        : [];
+    const verifiedSnomed = snomedList.filter(f => f && f.verified && f.snomed_code).length;
+    const unverifiedSnomed = snomedList.length - verifiedSnomed;
+    if (!hasSoap) {
+        rows.push({
+            cls: 'status-missing',
+            icon: 'fa-circle-info',
+            title: 'SNOMED-CT Symptoms',
+            detail: 'Will check verified symptom codes once a SOAP report is loaded.',
+        });
+    } else if (unverifiedSnomed > 0) {
+        rows.push({
+            cls: 'status-warn',
+            icon: 'fa-triangle-exclamation',
+            title: `SNOMED-CT Symptoms: ${verifiedSnomed} verified, ${unverifiedSnomed} unverified`,
+            detail: 'Unverified (?) items will be excluded from the exported FHIR bundle.',
+        });
+    } else if (verifiedSnomed > 0) {
+        rows.push({
+            cls: 'status-ok',
+            icon: 'fa-circle-check',
+            title: `SNOMED-CT Symptoms: ${verifiedSnomed} verified`,
+            detail: 'All recorded symptom concepts are verified for FHIR export.',
+        });
+    } else {
+        rows.push({
+            cls: 'status-missing',
+            icon: 'fa-circle-info',
+            title: 'SNOMED-CT Symptoms: None recorded',
+            detail: 'You can add symptoms in the SOAP Report if needed.',
+        });
+    }
+
+    // 4. Vital Signs
+    if (!hasSoap) {
+        rows.push({
+            cls: 'status-missing',
+            icon: 'fa-circle-info',
+            title: 'Vital Signs (LOINC)',
+            detail: 'Will check blood pressure, heart rate, temperature, and oxygen once loaded.',
+        });
+    } else if (hasVitalSigns(currentSoapData)) {
+        rows.push({
+            cls: 'status-ok',
+            icon: 'fa-circle-check',
+            title: 'Vital Signs Captured',
+            detail: 'Ready to convert to standard LOINC Observation records.',
+        });
+    } else {
+        rows.push({
+            cls: 'status-warn',
+            icon: 'fa-triangle-exclamation',
+            title: 'No Vital Signs Recorded',
+            detail: 'Optional for draft export — add vitals in Tab 2 for complete outpatient records.',
+        });
+    }
+
+    fhirChecklist.innerHTML = rows.map(r => `
+        <div class="fhir-check-item ${r.cls}">
+            <div class="fhir-check-left">
+                <i class="fa-solid ${r.icon}"></i>
+                <div>
+                    <div class="fhir-check-title">${escapeHtml(r.title)}</div>
+                    <div class="fhir-check-detail">${escapeHtml(r.detail)}</div>
+                </div>
+            </div>
+            ${r.action || ''}
+        </div>
+    `).join('');
+
+    if (btnTabBuildFhir) {
+        btnTabBuildFhir.disabled = !hasSoap;
+        btnTabBuildFhir.innerHTML = isFinalReady
+            ? '<i class="fa-solid fa-file-export"></i> Build &amp; Validate FHIR Bundle'
+            : '<i class="fa-solid fa-file-export"></i> Build Draft FHIR Bundle';
+    }
+    if (btnTabFhirCopy) btnTabFhirCopy.disabled = !lastFhirBundle;
+    if (btnTabFhirDownload) btnTabFhirDownload.disabled = !lastFhirBundle;
+    if (fhirStalePill) {
+        fhirStalePill.style.display = (lastFhirBundle && fhirOutputStale) ? 'inline-flex' : 'none';
+    }
+}
+
+if (fhirChecklist) {
+    fhirChecklist.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-fhir-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-fhir-action');
+        if (action === 'approve-icd10' && currentIcd10) {
+            currentIcd10.approved = true;
+            markFhirOutputStale();
+            renderIcd10Panel();
+        } else if (action === 'remap-icd10' && currentSoapData) {
+            mapSoapToIcd10(currentSoapData);
+        }
+    });
+}
+
+if (btnFhirImportExcel && excelFileInput) {
+    btnFhirImportExcel.addEventListener('click', () => excelFileInput.click());
+}
+if (btnFhirClearSession) {
+    btnFhirClearSession.addEventListener('click', () => clearSession());
+}
+if (fhirEmptyDropzone && excelFileInput) {
+    fhirEmptyDropzone.addEventListener('click', () => excelFileInput.click());
+    fhirEmptyDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            excelFileInput.click();
+        }
+    });
+    fhirEmptyDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        fhirEmptyDropzone.classList.add('drag-over');
+    });
+    fhirEmptyDropzone.addEventListener('dragleave', () => {
+        fhirEmptyDropzone.classList.remove('drag-over');
+    });
+    fhirEmptyDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fhirEmptyDropzone.classList.remove('drag-over');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) importExcelFile(file);
+    });
+}
+
+async function runFhirBuildAndRender() {
+    if (!currentSoapData) return;
+    if (isEditMode) syncEditsToData();
+    if (btnTabBuildFhir) btnTabBuildFhir.disabled = true;
+    if (btnExportFhir) btnExportFhir.disabled = true;
+    if (tabFhirOutput) {
+        tabFhirOutput.innerHTML = '<div class="fhir-loading"><div class="spinner spinner-sm"></div><p>Building &amp; validating SATUSEHAT HL7 FHIR R4 Bundle...</p></div>';
+    }
+    lastFhirBundle = null;
+    fhirOutputStale = false;
+    updateFhirChecklistUI();
+    try {
+        const response = await fetch('/api/build-fhir', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                soap_data: currentSoapData,
+                icd10: currentIcd10,
+                snomed_findings: (currentSoapData.subjective && currentSoapData.subjective.clinical_findings_snomed) || [],
+            }),
+        });
+        if (!response.ok) {
+            const errJson = await response.json().catch(() => ({}));
+            throw new Error(errJson.error || `Server error: ${response.statusText}`);
+        }
+        const data = await response.json();
+        lastFhirBundle = data.bundle || null;
+        fhirOutputStale = false;
+        renderFhirResult(data);
+        statusText.textContent = data.claim_readiness && data.claim_readiness.ready_for_claim
+            ? 'FHIR Ready'
+            : 'Draft FHIR Built';
+    } catch (err) {
+        if (tabFhirOutput) {
+            tabFhirOutput.innerHTML = `<p style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(err.message)}</p>`;
+        }
+        statusText.textContent = 'FHIR Error';
+    } finally {
+        if (btnExportFhir) btnExportFhir.disabled = false;
+        updateFhirChecklistUI();
+    }
+}
 
 if (btnExportFhir) {
-    btnExportFhir.addEventListener('click', async () => {
+    btnExportFhir.addEventListener('click', () => {
         if (!currentSoapData) return;
-        if (isEditMode) syncEditsToData();
-        openFhirModal();
-        btnExportFhir.disabled = true;
-        if (fhirModalBody) {
-            fhirModalBody.innerHTML = '<div class="fhir-loading"><div class="spinner spinner-sm"></div><p>Building &amp; validating SATUSEHAT HL7 FHIR R4 Bundle...</p></div>';
-        }
-        lastFhirBundle = null;
-        try {
-            const response = await fetch('/api/build-fhir', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    soap_data: currentSoapData,
-                    icd10: currentIcd10,
-                    snomed_findings: (currentSoapData.subjective && currentSoapData.subjective.clinical_findings_snomed) || [],
-                }),
-            });
-            if (!response.ok) {
-                const errJson = await response.json().catch(() => ({}));
-                throw new Error(errJson.error || `Server error: ${response.statusText}`);
-            }
-            const data = await response.json();
-            lastFhirBundle = data.bundle || null;
-            renderFhirModalResult(data);
-        } catch (err) {
-            if (fhirModalBody) {
-                fhirModalBody.innerHTML = `<p style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(err.message)}</p>`;
-            }
-        } finally {
-            btnExportFhir.disabled = false;
-        }
+        switchTab('fhir');
+        runFhirBuildAndRender();
     });
 }
 
-function openFhirModal() {
-    if (fhirModal) fhirModal.style.display = 'flex';
-}
-
-function closeFhirModal() {
-    if (fhirModal) fhirModal.style.display = 'none';
-}
-
-if (fhirModalClose) {
-    fhirModalClose.addEventListener('click', closeFhirModal);
-}
-if (fhirModal) {
-    fhirModal.addEventListener('click', (e) => {
-        if (e.target === fhirModal) closeFhirModal();
-    });
+if (btnTabBuildFhir) {
+    btnTabBuildFhir.addEventListener('click', () => runFhirBuildAndRender());
 }
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         closeSnomedPopover();
-        closeFhirModal();
+        closeQuotaModal();
     }
 });
 
-if (btnFhirCopy) {
-    btnFhirCopy.addEventListener('click', async () => {
+function isQuotaLimitResponse(response, errJson) {
+    return response.status === 429 || Boolean(errJson && errJson.error_code === 'LLM_RATE_LIMIT');
+}
+
+function showQuotaLimitModal(errJson, actionLabel = 'AI request') {
+    if (!quotaModal) {
+        alert((errJson && errJson.error) || 'AI model rate limit or quota reached.');
+        return;
+    }
+    const model = (errJson && errJson.model) || 'Gemini';
+    const retrySec = errJson && Number(errJson.retry_after_seconds);
+    const retryText = retrySec > 0 ? ` Please wait about ${retrySec} seconds before retrying.` : '';
+    if (quotaModalMessage) {
+        quotaModalMessage.textContent =
+            `${actionLabel} paused because ${model} reached its rate limit or quota.${retryText}`;
+    }
+    if (quotaModalDetail) {
+        quotaModalDetail.textContent = (errJson && (errJson.detail || errJson.error)) || 'HTTP 429 Too Many Requests';
+    }
+    quotaModal.style.display = 'flex';
+}
+
+function closeQuotaModal() {
+    if (quotaModal) quotaModal.style.display = 'none';
+}
+
+if (quotaModalClose) {
+    quotaModalClose.addEventListener('click', closeQuotaModal);
+}
+if (btnQuotaDismiss) {
+    btnQuotaDismiss.addEventListener('click', closeQuotaModal);
+}
+if (quotaModal) {
+    quotaModal.addEventListener('click', (e) => {
+        if (e.target === quotaModal) closeQuotaModal();
+    });
+}
+
+if (btnTabFhirCopy) {
+    btnTabFhirCopy.addEventListener('click', async () => {
         if (!lastFhirBundle) return;
         try {
             await navigator.clipboard.writeText(JSON.stringify(lastFhirBundle, null, 2));
-            const prev = btnFhirCopy.innerHTML;
-            btnFhirCopy.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
-            setTimeout(() => { btnFhirCopy.innerHTML = prev; }, 1600);
+            const prev = btnTabFhirCopy.innerHTML;
+            btnTabFhirCopy.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+            setTimeout(() => { btnTabFhirCopy.innerHTML = prev; }, 1600);
         } catch (err) {
             alert('Clipboard copy failed: ' + err.message);
         }
     });
 }
 
-if (btnFhirDownload) {
-    btnFhirDownload.addEventListener('click', () => {
+if (btnTabFhirDownload) {
+    btnTabFhirDownload.addEventListener('click', () => {
         if (!lastFhirBundle) return;
         const jsonStr = JSON.stringify(lastFhirBundle, null, 2);
         const blob = new Blob([jsonStr], { type: 'application/fhir+json;charset=utf-8;' });
@@ -1812,8 +2166,8 @@ if (btnFhirDownload) {
     });
 }
 
-function renderFhirModalResult(data) {
-    if (!fhirModalBody) return;
+function renderFhirResult(data) {
+    if (!tabFhirOutput) return;
     const isValid = Boolean(data.valid);
     const errors = Array.isArray(data.errors) ? data.errors : [];
     const warnings = Array.isArray(data.warnings) ? data.warnings : [];
@@ -1824,6 +2178,10 @@ function renderFhirModalResult(data) {
     const badgeHtml = isValid
         ? '<span class="fhir-badge-valid">&#10003; Valid HL7 FHIR R4 Bundle: 0 errors</span>'
         : `<span class="fhir-badge-invalid">&#10007; ${errors.length} validation error(s)</span>`;
+
+    const draftNoteHtml = (isValid && !cr.ready_for_claim)
+        ? '<div class="fhir-draft-note"><i class="fa-solid fa-triangle-exclamation"></i> Draft FHIR bundle — confirm ICD-10 diagnosis above to finalize this hospital record.</div>'
+        : '';
 
     const pillsHtml = Object.entries(summary)
         .map(([rt, cnt]) => `<span class="resource-pill"><strong>${escapeHtml(rt)}</strong>: ${cnt}</span>`)
@@ -1843,36 +2201,17 @@ function renderFhirModalResult(data) {
            </div>`
         : '';
 
-    const primaryStr = cr.primary_icd10
-        ? `${cr.primary_icd10.code} - ${cr.primary_icd10.display || ''}`
-        : 'None mapped';
-
-    const crHtml = `
-        <div class="fhir-section fhir-claim-box">
-            <h4>Claim Readiness (E-Klaim Bridge)</h4>
-            <div class="claim-grid">
-                <div><span>Primary ICD-10:</span> <strong>${escapeHtml(primaryStr)}</strong></div>
-                <div><span>Confirmed Diagnosis:</span> <strong>${cr.has_confirmed_diagnosis ? 'Yes' : 'No'}</strong></div>
-                <div><span>Ready for Claim:</span> <strong>${cr.ready_for_claim ? 'Ready' : 'Incomplete'}</strong></div>
-                <div><span>Verified SNOMED / Vitals / Meds:</span> <strong class="nowrap">${cr.verified_snomed_count ?? 0} / ${(cr.vitals_captured || []).length} / ${cr.medication_count ?? 0}</strong></div>
-            </div>
-            ${crWarnings.length > 0
-                ? `<ul class="claim-warnings">${crWarnings.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>`
-                : ''}
-        </div>
-    `;
-
     const prettyJson = JSON.stringify(data.bundle || {}, null, 2);
 
-    fhirModalBody.innerHTML = `
+    tabFhirOutput.innerHTML = `
         <div class="fhir-status-row">
             ${badgeHtml}
             <span class="fhir-validator-label">${escapeHtml(data.validator || '')}</span>
         </div>
+        ${draftNoteHtml}
         <div class="resource-pills">${pillsHtml}</div>
         ${errorsHtml}
         ${warningsHtml}
-        ${crHtml}
         <div class="fhir-section">
             <h4>Bundle JSON Preview</h4>
             <pre class="fhir-json-preview">${escapeHtml(prettyJson)}</pre>

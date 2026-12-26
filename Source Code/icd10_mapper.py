@@ -34,7 +34,7 @@ load_dotenv(SOURCE_DIR / ".env")
 
 ICD10_CSV = SOURCE_DIR / "icd10_cardiovascular.csv"
 BENCHMARK_DIR = SOURCE_DIR / "benchmark_output"
-CONFIDENCE_THRESHOLD = 0.60
+CONFIDENCE_THRESHOLD = float(os.environ.get("ICD10_CONFIDENCE_THRESHOLD", "0.80"))
 
 # Curated WHO ICD-10 symptom codes (R00.2 Palpitations is already in icd10_cardiovascular.csv).
 # Note: R07.9 is ICD-10-CM only; WHO ICD-10 (SATUSEHAT / INA-CBG) uses R07.4.
@@ -429,15 +429,25 @@ def _map_with_gemini(soap_data: Any) -> dict[str, Any]:
     )
 
     client = soap_extractor._client()
-    resp = client.models.generate_content(
-        model=soap_extractor.GEMINI_MODEL,
-        contents=user_msg,
-        config={
-            "system_instruction": _CODER_SYSTEM_INSTRUCTION,
-            "response_mime_type": "application/json",
-            "temperature": 0,
-        },
-    )
+    try:
+        resp = client.models.generate_content(
+            model=soap_extractor.GEMINI_MODEL,
+            contents=user_msg,
+            config={
+                "system_instruction": _CODER_SYSTEM_INSTRUCTION,
+                "response_mime_type": "application/json",
+                "temperature": 0,
+            },
+        )
+    except Exception as exc:
+        if soap_extractor.is_quota_error(exc):
+            raise soap_extractor.GeminiQuotaError(
+                f"Gemini rate limit or quota exceeded for {soap_extractor.GEMINI_MODEL}.",
+                model=soap_extractor.GEMINI_MODEL,
+                retry_after_seconds=soap_extractor.extract_retry_after_seconds(exc),
+                raw_message=str(exc),
+            ) from exc
+        raise
     parsed = soap_extractor._parse_json(resp.text or "{}")
 
     rejected_codes: list[str] = []
@@ -550,6 +560,7 @@ def _map_with_gemini(soap_data: Any) -> dict[str, Any]:
         "code": primary_code,
         "description": dictionary[primary_code]["description"],
         "confidence": primary_conf,
+        "confidence_threshold": CONFIDENCE_THRESHOLD,
         "status": status,
         "mode": "GEMINI_GROUNDED",
         "detected_language": norm_state.get("detected_language", "en"),
@@ -598,6 +609,8 @@ def map_soap_to_icd10(
     # Gemini grounded backend
     try:
         return _map_with_gemini(soap_data)
+    except soap_extractor.GeminiQuotaError:
+        raise
     except Exception as exc:
         fallback = _adapt_jev_result(
             jev_icd10_mapper.map_soap_to_icd10(soap_data, force_mock=True)

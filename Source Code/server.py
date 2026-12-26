@@ -20,6 +20,8 @@ from openpyxl import Workbook, load_workbook
 # SOAP extraction lives in soap_extractor.py (no torch/whisper), so it imports cleanly
 # on lightweight Vercel/Render deployments as well as locally.
 from soap_extractor import (
+    GEMINI_MODEL,
+    GeminiQuotaError,
     diarize_and_extract_soap_from_text,
     merge_soap_with_doctor_notes,
     _flatten,
@@ -27,6 +29,23 @@ from soap_extractor import (
     _cell_value,
     _ensure_schema,
 )
+
+
+def _quota_error_response(exc: GeminiQuotaError) -> JSONResponse:
+    """Return a structured HTTP 429 response so the frontend can show a warning modal."""
+    payload = {
+        "error": f"AI model rate limit or quota reached ({exc.model}).",
+        "error_code": "LLM_RATE_LIMIT",
+        "model": exc.model,
+        "retry_after_seconds": exc.retry_after_seconds,
+        "detail": exc.raw_message,
+    }
+    headers = (
+        {"Retry-After": str(exc.retry_after_seconds)}
+        if exc.retry_after_seconds
+        else {}
+    )
+    return JSONResponse(status_code=429, content=payload, headers=headers)
 
 # ─────────────────────────────────────────────
 #  Configuration
@@ -283,7 +302,10 @@ async def analyze_text(request: AnalyzeRequest, _user: dict = Depends(get_curren
     if not request.text.strip() and not doctor_notes:
         return JSONResponse(status_code=400, content={"error": "Empty text provided"})
 
-    result = diarize_and_extract_soap_from_text(request.text, doctor_notes=doctor_notes)
+    try:
+        result = diarize_and_extract_soap_from_text(request.text, doctor_notes=doctor_notes)
+    except GeminiQuotaError as exc:
+        return _quota_error_response(exc)
 
     if result is None:
         return JSONResponse(status_code=500, content={"error": "Failed to extract SOAP report."})
@@ -324,6 +346,7 @@ async def download_csv(request: CSVRequest, _user: dict = Depends(get_current_us
 
 
 #New feature code by hand. Move from csv to xlsx as output file
+#Feature 1
 @app.post ("/api/download_excel")
 def download_excel(request: ExcelExportRequest, _user:dict = Depends(get_current_user)):
     
@@ -334,7 +357,7 @@ def download_excel(request: ExcelExportRequest, _user:dict = Depends(get_current
     ws_dialogue = wb.create_sheet(title="Consultation_Dialogue") #makes 2nd page (consulation dialogue)
     ws_coding = wb.create_sheet(title="Terminology_Coding") #makes 3rd page (icd 10 code result)
 
-    #Sheet 1
+    #Sheet 1 (SOAP Report)
     ws_soap.append(["Section", "Field", "Value"])
 
     source_name = (request.source_name or "live_recording").strip() or "live_recording"
@@ -390,7 +413,7 @@ def download_excel(request: ExcelExportRequest, _user:dict = Depends(get_current
             raw_value = section_dict.get(field)
             ws_soap.append([section_title, field, _cell_value(raw_value)])
 
-    #Sheet 2
+    #Sheet 2. Transcript
     ws_dialogue.append(["Turn", "Speaker", "Start_Sec", "End_Sec", "Text"])
     segments = soap_dict.get("diarized_segments") or []
 
@@ -420,7 +443,7 @@ def download_excel(request: ExcelExportRequest, _user:dict = Depends(get_current
                     speaker, text = "Patient", rest.strip()
             ws_dialogue.append([turn, speaker, "", "", text])
 
-    #Sheet 3
+    #Sheet 3. Codes (ICD-10, Secondary ICD-10 Codes, SNOMED CT)
     def add_coding_row(
         system, role, code="", display="", local_term="", status="",
         confidence="", verified="", approved="", source="", rationale=""
@@ -556,6 +579,8 @@ async def api_map_icd10(request: ICD10Request, _user: dict = Depends(get_current
     try:
         result = map_soap_to_icd10(request.soap_data)
         return JSONResponse(content=result)
+    except GeminiQuotaError as exc:
+        return _quota_error_response(exc)
     except Exception as e:
         return JSONResponse(status_code=500, content={"error": f"ICD-10 mapping failed: {str(e)}"})
 
@@ -876,14 +901,17 @@ async def update_soap_notes(
             content={"error": "Doctor clinical notes cannot be empty."},
         )
 
-    if isinstance(request.soap_data, dict) and request.soap_data:
-        result = merge_soap_with_doctor_notes(
-            request.soap_data,
-            notes,
-            raw_transcript=request.raw_transcript or "",
-        )
-    else:
-        result = diarize_and_extract_soap_from_text("", doctor_notes=notes)
+    try:
+        if isinstance(request.soap_data, dict) and request.soap_data:
+            result = merge_soap_with_doctor_notes(
+                request.soap_data,
+                notes,
+                raw_transcript=request.raw_transcript or "",
+            )
+        else:
+            result = diarize_and_extract_soap_from_text("", doctor_notes=notes)
+    except GeminiQuotaError as exc:
+        return _quota_error_response(exc)
 
     if result is None:
         return JSONResponse(

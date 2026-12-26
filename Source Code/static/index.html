@@ -44,6 +44,9 @@
                     <button id="tab-btn-notes" class="workspace-tab" data-tab="notes" role="tab" aria-selected="false" aria-controls="tab-notes" type="button">
                         <i class="fa-solid fa-notes-medical"></i> 2. Clinical Notes &amp; Lab Follow-Up
                     </button>
+                    <button id="tab-btn-fhir" class="workspace-tab" data-tab="fhir" role="tab" aria-selected="false" aria-controls="tab-fhir" type="button">
+                        <i class="fa-solid fa-file-export"></i> 3. Final Review &amp; FHIR Export
+                    </button>
                 </div>
                 <div class="language-select">
                     <label for="lang-select">Language:</label>
@@ -146,6 +149,63 @@
                                     </button>
                                 </div>
                             </div>
+                            <div class="tab-switch-footer">
+                                <button id="btn-goto-fhir" class="btn-link-subtle" type="button">
+                                    <i class="fa-solid fa-file-export"></i> Proceed to Final Review &amp; FHIR Export &rarr;
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Tab 3: Final Review & FHIR Export -->
+                    <section id="tab-fhir" class="panel fhir-workspace-panel" role="tabpanel" aria-labelledby="tab-btn-fhir" style="display: none;">
+                        <div class="panel-header">
+                            <h2><i class="fa-solid fa-file-medical"></i> Final Review &amp; FHIR Export</h2>
+                            <div class="panel-header-actions">
+                                <button id="btn-fhir-import-excel" class="btn secondary btn-sm" type="button" title="Reload a saved 3-sheet .xlsx consultation">
+                                    <i class="fa-solid fa-file-excel"></i> Reload .xlsx
+                                </button>
+                                <button id="btn-fhir-clear-session" class="btn secondary btn-sm" type="button" title="Clear loaded record, transcript, and clinical notes">
+                                    <i class="fa-solid fa-trash-can"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                        <div class="panel-body fhir-workspace-body">
+                            <!-- Card A: Pre-Export Clinical Readiness Checklist -->
+                            <div id="fhir-checklist-card" class="notes-card fhir-checklist-card">
+                                <div class="notes-card-header">
+                                    <h3><i class="fa-solid fa-clipboard-check"></i> Clinical Readiness Checklist</h3>
+                                    <span id="fhir-readiness-pill" class="session-mode-badge mode-none">Waiting for SOAP</span>
+                                </div>
+                                <div id="fhir-empty-dropzone" class="excel-dropzone fhir-dropzone-compact" tabindex="0" role="button" aria-label="Import saved consultation Excel file">
+                                    <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+                                    <p class="dropzone-title">No record loaded — drop saved <strong>.xlsx</strong> here or click to browse</p>
+                                    <p class="dropzone-sub">Reloads SOAP report, SNOMED-CT &amp; ICD-10 approval state after closing the browser</p>
+                                </div>
+                                <div id="fhir-checklist" class="fhir-checklist"></div>
+                                <div class="fhir-actions-bar">
+                                    <button id="btn-tab-build-fhir" class="btn primary btn-sm" type="button" disabled>
+                                        <i class="fa-solid fa-file-export"></i> Build &amp; Validate FHIR Bundle
+                                    </button>
+                                    <button id="btn-tab-fhir-copy" class="btn secondary btn-sm" type="button" disabled>
+                                        <i class="fa-solid fa-copy"></i> Copy JSON
+                                    </button>
+                                    <button id="btn-tab-fhir-download" class="btn secondary btn-sm" type="button" disabled>
+                                        <i class="fa-solid fa-download"></i> Download .fhir.json
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Card B: SATUSEHAT HL7 FHIR R4 Output -->
+                            <div id="fhir-output-card" class="notes-card fhir-output-card">
+                                <div class="notes-card-header">
+                                    <h3><i class="fa-solid fa-code"></i> SATUSEHAT HL7 FHIR R4 Bundle</h3>
+                                    <span id="fhir-stale-pill" class="fhir-stale-pill" style="display: none;">Outdated &mdash; rebuild</span>
+                                </div>
+                                <div id="tab-fhir-output" class="tab-fhir-output">
+                                    <p class="placeholder">Review the checklist above, then click &ldquo;Build &amp; Validate FHIR Bundle&rdquo; to generate a SATUSEHAT-compatible record.</p>
+                                </div>
+                            </div>
                         </div>
                     </section>
                 </div>
@@ -206,25 +266,36 @@
         </main>
     </div>
 
-    <!-- SATUSEHAT FHIR R4 Export Modal -->
-    <div id="fhir-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="fhir-modal-title">
-        <div class="modal">
+    <!-- AI Rate Limit / Quota Warning Modal -->
+    <div id="quota-modal" class="modal-overlay" style="display: none;" role="alertdialog" aria-modal="true" aria-labelledby="quota-modal-title">
+        <div class="modal modal-quota">
             <div class="modal-header">
-                <h3 id="fhir-modal-title"><i class="fa-solid fa-file-medical"></i> SATUSEHAT HL7 FHIR R4 Bundle</h3>
-                <button id="fhir-modal-close" type="button" class="btn secondary btn-sm" aria-label="Close modal">
+                <h3 id="quota-modal-title">
+                    <i class="fa-solid fa-triangle-exclamation quota-icon"></i> AI Model Limit Reached
+                </h3>
+                <button id="quota-modal-close" type="button" class="btn secondary btn-sm" aria-label="Close warning">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="fhir-modal-body" class="modal-body">
-                <p class="placeholder">Preparing HL7 FHIR R4 bundle...</p>
+            <div class="modal-body">
+                <div id="quota-modal-message" class="quota-warning-banner">
+                    The AI model has hit its free-tier rate limit or quota. Please wait and try again.
+                </div>
+                <div class="quota-tips">
+                    <h4>What you can do</h4>
+                    <ul>
+                        <li><strong>Wait and retry</strong> if this is a per-minute limit.</li>
+                        <li><strong>Check your quota</strong> in Google AI Studio if daily requests ran out.</li>
+                        <li><strong>Switch models</strong> by setting <code>GEMINI_MODEL=gemini-3.1-flash-lite</code> in <code>.env</code> and restarting the server.</li>
+                    </ul>
+                </div>
+                <details class="quota-details">
+                    <summary>Technical details</summary>
+                    <pre id="quota-modal-detail"></pre>
+                </details>
             </div>
             <div class="modal-footer">
-                <button id="btn-fhir-copy" type="button" class="btn secondary btn-sm">
-                    <i class="fa-solid fa-copy"></i> Copy JSON
-                </button>
-                <button id="btn-fhir-download" type="button" class="btn primary btn-sm">
-                    <i class="fa-solid fa-download"></i> Download .fhir.json
-                </button>
+                <button id="btn-quota-dismiss" type="button" class="btn primary btn-sm">Got it</button>
             </div>
         </div>
     </div>
